@@ -1,0 +1,19 @@
+LIBRARY v1848fx.dll
+EXPORTS
+  GetFileVersionInfoA=s_GetFileVersionInfoA
+  GetFileVersionInfoByHandle=s_GetFileVersionInfoByHandle
+  GetFileVersionInfoExA=s_GetFileVersionInfoExA
+  GetFileVersionInfoExW=s_GetFileVersionInfoExW
+  GetFileVersionInfoSizeA=s_GetFileVersionInfoSizeA
+  GetFileVersionInfoSizeExA=s_GetFileVersionInfoSizeExA
+  GetFileVersionInfoSizeExW=s_GetFileVersionInfoSizeExW
+  GetFileVersionInfoSizeW=s_GetFileVersionInfoSizeW
+  GetFileVersionInfoW=s_GetFileVersionInfoW
+  VerFindFileA=s_VerFindFileA
+  VerFindFileW=s_VerFindFileW
+  VerInstallFileA=s_VerInstallFileA
+  VerInstallFileW=s_VerInstallFileW
+  VerLanguageNameA=s_VerLanguageNameA
+  VerLanguageNameW=s_VerLanguageNameW
+  VerQueryValueA=s_VerQueryValueA
+  VerQueryValueW=s_VerQueryValueW
