@@ -23,8 +23,12 @@ if (-not (Test-Path .git)) {
 git add -A
 if (git status --porcelain) { git commit -m "Kiadas $Verzio" | Out-Null }
 
-gh repo view $Repo *> $null
-if ($LASTEXITCODE -ne 0) {
+# A gh hibauzenete (nincs meg a repo) nem allithatja meg a szkriptet
+$ErrorActionPreference = 'Continue'
+gh repo view $Repo 2>&1 | Out-Null
+$repoExists = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = 'Stop'
+if (-not $repoExists) {
     gh repo create $Repo --public --description "Windows 10/11 fix for the 1848 strategy game (Hussar Games, 2006) - no game files included" --source . --remote origin --push
 } else {
     if (-not (git remote | Select-String -Quiet '^origin$')) { git remote add origin "https://github.com/$Repo.git" }
