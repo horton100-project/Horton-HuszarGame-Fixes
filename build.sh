@@ -41,6 +41,7 @@ cp src/d3drm/extra.c src/d3drm/d3drm.def build/d3drm/
 
 echo "== csomag"
 cp telepites.ps1 README.md LICENSE dist/
+mkdir -p dist/nyelv/hu && cp -r nyelv/hu/Data dist/nyelv/hu/
 mkdir -p dist/licenses
 cp src/d3drm/COPYING.LIB dist/licenses/d3drm-LGPL-2.1.txt
 printf 'd3drm.dll: Wine project, LGPL-2.1, source: https://github.com/wine-mirror/wine/tree/%s/dlls/d3drm\nbuild script: build.sh in https://github.com/horton100-project/1848-win11-fix\n' "$WINE_COMMIT" > dist/licenses/d3drm-SOURCE.txt

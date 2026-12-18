@@ -55,4 +55,27 @@ foreach ($f in 'v1848fx.dll', 'd3drm.dll', '1848_inditas.exe') {
     Say "Bemasolva: $f" "Copied: $f"
 }
 
+# --- magyar forditas / Hungarian translation ---
+$huSrc = Join-Path $here 'nyelv\hu\Data'
+if (Test-Path $huSrc) {
+    $huDst = Join-Path $JatekMappa 'Nyelv\hu\Data'
+    New-Item -ItemType Directory -Force $huDst | Out-Null
+    Copy-Item -Force (Join-Path $huSrc '*') $huDst
+
+    # 210.txt: a Huszar Games eredeti magyar bevezetoje (Data\220.txt), a SAJAT peldanyodbol
+    # keszul, mert ezt a szoveget engedely nelkul nem tesszuk kozze.
+    $src220 = Join-Path $JatekMappa 'Data\220.txt'
+    if (Test-Path $src220) {
+        $b = [System.Collections.Generic.List[byte]]([System.IO.File]::ReadAllBytes($src220))
+        for ($i = 0; $i -lt $b.Count; $i++) {
+            switch ($b[$i]) { 0xF5 { $b[$i] = 0xF6 } 0xFB { $b[$i] = 0xFC } 0xD5 { $b[$i] = 0xD6 } 0xDB { $b[$i] = 0xDC } }
+        }
+        while ($b.Count -gt 0 -and (0x20, 0x0D, 0x0A, 0x09) -contains $b[$b.Count - 1]) { $b.RemoveAt($b.Count - 1) }
+        $enc = [System.Text.Encoding]::GetEncoding(1250)
+        $b.AddRange($enc.GetBytes("`r`n1848. december - 1849. febru" + [char]0x00E1 + "r"))
+        [System.IO.File]::WriteAllBytes((Join-Path $huDst '210.txt'), $b.ToArray())
+    }
+    Say "Magyar forditas telepitve (inditonal: Magyar)" "Hungarian translation installed (launcher: Magyar)"
+}
+
 Say "Kesz! Inditas: 1848_inditas.exe" "Done! Start the game with 1848_inditas.exe"

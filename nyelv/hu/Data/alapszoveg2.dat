@@ -1,0 +1,107 @@
+$ Ez a fajl az alap  szovegeket tartalmazza amelyek minden palyan es hadszinteren egyformak
+$ Terepek
+$
+Sík
+Dombos
+Mocsár
+Hegyvidék
+Járhatatlan
+$
+$ Sancok
+$
+Tábor
+Megerödített
+$
+$ Idojaras
+$
+derült
+borult
+esö
+hó
+$
+$Talaj
+$
+száraz
+sáros
+havas
+fagyott
+$
+$ Homerseklet
+$
+fagyos
+hüvös
+meleg
+$
+$Folyok
+$
+alacsony
+árad
+zajlik
+befagyott
+$
+$ Folyam
+$
+alacsony
+árad
+zajlik
+befagyott
+$
+$ Taktikak
+$
+Óvatos
+Kiegyensúlyozott
+Vakmerö
+$
+$ Felallasok
+$
+Pihenés
+Menet
+Védekezés
+Támadás
+Ostrom
+Visszavonulás
+Szétvert
+$
+$ Hadtest nevek
+$
+ különítmény
+ hadosztály
+ hadtest
+$ 
+$ Parancsok
+$
+Sáncépítés
+Erödjavítás
+$
+$ Feladatok
+$
+támad
+védekezik
+felderít
+csatlakozik
+ostromol
+ostromol
+$
+$ Specialis kepessegek
+$
+manöverezö
+ostromszakértö
+lovastiszt
+tüzértiszt
+kemény kéz
+rekviráló
+kiképzö
+utász
+felderítö
+$
+$ Spec help
+$ 
++20$ mozgáspont (ha a formáció nem menet)
+Dupla védelem ágyúzás ellen
++15 lovassági morál
+Tüzérségi tüzerö +30%
++10 morál
++5 ingyen ellátmány / hét
++1 tapasztalat hetente minden egységnek
+-20% mozgáspont folyón átkelve
++33% felderítési esély

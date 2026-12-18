@@ -30,12 +30,15 @@ A telepítő ellenőrzi, hogy az eredeti `1848.exe` a várt verzió-e (MD5), az 
 
 ## Magyar fordítás
 
-A Matrix Games kiadás szövegeinek egy része angol (oktató hadjárat, hadjárat-bevezetők, győzelmi levelek, terep- és egységnevek). Ezek teljes magyar fordítása elkészült, de mivel az eredeti játék szövegein alapul, **a jogtulajdonos engedélyéig nem publikus**. A menü és a játék közbeni üzenetek magyarítását a `v1848fx.dll` végzi.
+A Matrix Games kiadás szövegeinek egy része angol (oktató hadjárat, hadjárat-bevezetők, győzelmi és vereség-levelek, terep-, egység- és képességnevek). Ezek magyar fordítását (`nyelv/hu`) mi készítettük, és a telepítő feltelepíti. Az indítóban a **Magyar** / **English** gombbal lehet váltani, az eredeti angol fájlokat az indító első váltáskor elmenti.
+
+A fordítások a játék eredeti szövegein alapulnak, ezek a **Huszár Games** (és a Matrix Games kiadás) munkái. A Huszár Games saját, eredeti magyar szövegeit (pl. az első hadjárat bevezetője) **nem tesszük közzé, amíg engedélyt nem kapunk a felhasználásukra** – ezeket a telepítő a felhasználó saját, telepített példányából veszi. Ha az engedély megérkezik, a teljes magyarítás bekerül a tárolóba. Ha a jogtulajdonos bármely rész eltávolítását kéri, azonnal eltávolítjuk.
 
 ## Felépítés
 
 - `src/v1848fx/` – a javító DLL (C, MIT licenc): monitor- és ablakkezelés, térkép-nézet mérete, átlátszóság, magyar szövegek
 - `src/launcher/` – nyelvválasztó indító (C, MIT licenc)
+- `nyelv/hu/` – saját magyar fordítások (a játék szövegei alapján)
 - `src/d3drm/` – a Wine `d3drm` fordításához szükséges kiegészítők (LGPL-2.1)
 - `build.sh` – minden bináris fordítása MinGW-vel (Linux / WSL)
 - `telepites.ps1` – telepítő
@@ -55,6 +58,8 @@ sudo apt install gcc-mingw-w64-i686 git zip
 Unofficial compatibility fix for **1848** (Hussar Games, 2006, freeware turn-based strategy) so it runs on Windows 10/11 again. This repository contains **no game files**; it patches your existing installation (Matrix Games / Battlefront freeware edition, v1.3).
 
 Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing map surface creation, multi-monitor window placement, full-screen game window with correct map scrolling, colour-key transparency of 16-bit sprites, Hungarian strings left in English, language selector launcher.
+
+Hungarian translation of the English texts is included (our own work, based on the game's texts); Hussar Games' original Hungarian texts are not published until we receive permission and are taken from your own installation.
 
 Install: run `telepites.ps1 -JatekMappa "<game folder>"`, then start `1848_inditas.exe`.
 

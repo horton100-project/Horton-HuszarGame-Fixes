@@ -1,0 +1,205 @@
+Ez itt az 1848 oktató hadjárata.
+Ez a rövid kis hadjárat bevezet a játék kezelésébe. Ha valami
+nem világos, nézd meg a kézikönyvben (1848manual.pdf).
+Az üzenetablakot a keresztbe tett pisztolyok ikonjára (bal) kattintva
+tudod bezárni.
+Az oktató szöveg következö részéhez nyomd le a T gombot.
+xxx
+Ha az egérkurzort néhány másodpercig egy gomb vagy érték fölött tartod,
+megjelenik egy rövid segítség. A képernyö jobb oldalán a térkép és a
+játéktér, bal oldalon az információs panel található. Balra lent van a
+mini térkép, balra fent az aktuális idöjárás, a dátum és a nemzeti
+lelkesedés. A lelkesedés minden sereged alap-morálját adja.
+xxx
+Kattints (bal gombbal) a térkép különbözö mezöire.
+Az információs panelen megjelennek a kiválasztott terület adatai.
+A kép megmutatja, milyen a mezö terepe. A terep lehet sík, dombos,
+mocsaras, hegyvidék vagy magas hegység (járhatatlan).
+
+xxx
+Ugyanitt látod a terület hadtestjeinek számát, az erödítés szintjét és
+a terület pontértékét (ha van). A legfontosabb az ellátmány: ennyi
+utánpótlást termel a terület hetente. Egy aktív, teljes létszámú egység
+hetente 10 ellátmányt fogyaszt. Ellátmány nélkül a csapataid éheznek,
+és nincs mivel lövniük.
+xxx
+Ha kíváncsi vagy, hogyan áll a hadjárat, kattints az információs panel
+alsó részén a keresztbe tett zászlók ikonjára. Ekkor megjelenik az
+Állás és veszteségek ablak: itt látod a megnyert és döntetlen
+csatákat, ütközeteket, a birtokolt városok értékét, valamint a saját
+és az ellenségnek okozott veszteségeket. Zárd be az ablakot.
+xxx
+Az oktató hadjárat a térkép déli részén zajlik.
+A térképen úgy mozoghatsz, hogy az egeret a képernyö szélére viszed,
+a mini térképre kattintasz, vagy a nyíl gombokat használod.
+A mini térképen egy keret mutatja, melyik részt látod éppen.
+Mozgasd a nézetet a térkép alsó-középsö részére.
+xxx
+Most keresd meg Szegedet (a Tisza és a Maros összefolyásánál).
+Nézzük meg, milyen erök állnak itt. A Dessewffy <gyalogos ikon> 4K
+jelölés azt jelenti, hogy Szegeden Dessewffy vezetésével körülbelül
+4000 gyalogos áll. A lovas vagy tüzér ikon a lovasság, illetve a
+tüzérség jelenlétét és erejét mutatná.
+xxx
+Kattints erre a hadtestre a kiválasztásához. A hadtest részletes
+adatai megjelennek az információs panelen.
+xxx
+A készenlét azt mutatja, mennyire frissek a csapataid.
+Az ellátmány a hadsereg készleteinek állapota. 30-as ellátmány alatt
+a csapatok sokkal gyengébben harcolnak.
+A morál a hadsereg harci szellemét jelzi. A magas morálú csapatok
+tovább kitartanak, az alacsony morálúak rossz helyzetben
+visszavonulhatnak vagy megadhatják magukat.
+xxx
+Láthatod, hogy Dessewffy pontosan 3840 gyalogost vezet.
+A hadtest védekezés formációban áll. Ez azt jelenti, hogy jól
+védekezik, ha megtámadják, de nem túl mozgékony. A formáció nagyon
+fontos: ellenséget csak támadás vagy menet formációban támadhatsz meg.
+xxx
+A taktikával azt állíthatod be, mekkora veszteséget tür el a sereg.
+Óvatos taktikánál a csapatok kitérnek a veszély elöl, vakmerö
+taktikánál az utolsó emberig harcolnak. A kiegyensúlyozott a kettö
+között van. A mozgáspontok mutatják, mennyit tehetsz a héten: a
+támadás, az ágyúzás és a formációváltás is mozgáspontba kerül.
+xxx
+Fontos, merre néz a sereged. A hátba támadott sereg védekezése
+gyengébb. A kiválasztott hadtest irányát így változtathatod meg:
+- az információs panel jobbra és balra forgató gombjaival,
+- az A és S billentyükkel,
+- CTRL + jobb kattintással egy szomszédos mezöre.
+xxx
+Keresd meg a térképen Nagybecskereket, kicsit délebbre.
+Itt két hadtest áll: Kiss és Vetter hadteste. A térképen a hadtest
+adatai után álló pont jelzi, hogy egy mezön több hadtest van.
+Kattints arra a mezöre, ahol Vetter áll, és nézd meg a hadtestét.
+xxx
+Kattints újra Vetter mezöjére.
+Ha egy mezön több hadtest áll, újabb kattintással válthatsz közöttük.
+A másik hadtestet Kiss Ernö vezeti, nézd meg az adatait a panelen.
+Ez a hadtest támadás formációban van.
+xxx
+Még több adatot a Hadtest részletek ablakban kapsz.
+Kattints jobb gombbal a hadtestre, és a felugró menüben válaszd a
+Hadtest részletek pontot. Az ablakot a jobb felsö sarokban lévö
+keresztbe tett pisztolyok ikonjával zárhatod be.
+xxx
+Minden hadtest ezredekböl és ütegekböl áll, ezeket át lehet
+helyezni egyik hadtestböl a másikba.
+Kiss-sel most megtámadjuk a szerb lázadókat. Nagybecskerektöl délre
+van egy szerb tábor. Vetter közben védi Nagybecskereket.
+Válaszd ki Kiss hadtestét, ha még nincs kiválasztva.
+xxx
+Vidd az egeret egy mezövel lejjebb (délre).
+A menetelö lábak jelzik, hogy a hadtest ide el tud jutni.
+Mozgasd ide a hadtestet jobb kattintással.
+Most megtámadjuk az ellenséget: vidd az egeret a szerb hadtestre.
+A két kard jelzi, hogy Kiss meg tudja támadni.
+xxx
+Támadj jobb kattintással, a csata után zárd be az ablakot.
+Ha minden jól ment, megnyerted az ütközetet. A megnyert csaták és
+ütközetek növelik a nemzeti lelkesedést, ami a többi seregedre is
+hat. Az aktuális lelkesedést az információs panel tetején látod.
+xxx
+Nézzük meg a többi hadtestet is.
+Nagybecskerektöl délre, Versecen találod Nagysándor hadtestét.
+Kattints rá: láthatod, hogy készenléte alacsony, és pihen.
+Ezen a héten hagyjuk öket pihenni.
+xxx
+Térjünk vissza Szegedre, Dessewffyhez.
+Szeged fontos város, gondoskodnunk kell a védelméröl.
+Válaszd ki Dessewffyt, kattints rá jobb gombbal, és adj parancsot
+sáncok építésére. Az információs panelen látod az aktuális
+parancsot és a hátralévö idöt. A sáncok két hét alatt készülnek el.
+xxx
+Ha az építkezö hadtestnek más parancsot adsz, abbahagyja a munkát.
+Szegeden új egységeket is toborozhatsz. Toborozzunk egy nemzetör
+ezredet! Kattints jobb gombbal Szegedre, és válaszd a Toborzás
+pontot. Válaszd ki a listából a nemzetört, és kattints a toborzás
+(dob ikon) gombra. Zárd be az ablakot.
+xxx
+Most Arad várát fogjuk ostromolni.
+Keresd meg Aradot Szegedtöl keletre. A folyó északi partján áll
+Aradvár, amely az osztrákok kezén van. Az ostromsereg parancsnoka
+Gaál. Nézd meg a hadtestét a Hadtest részletekben (jobb kattintás).
+xxx
+Ostromolni csak ostromágyúkkal rendelkezö hadtesttel lehet.
+Az ostrom elött fedezetet kell hagynunk Aradon, különben akár egy
+kis lovascsapat is elfoglalhatja a hátunk mögött a várost.
+Helyörségnek kb. 1000 gyalogos elég.
+xxx
+Válaszd a felugró menüböl a Hadtest részleteket.
+Jelöld ki az egyik honvédezredet, és kattints az ablak alsó részén
+az Egység kettéosztása gombra. Az ezred két részre válik.
+Zárd be az ablakot.
+xxx
+Most az ezred egyik feléböl új hadtestet hozunk létre. Nyisd meg a
+felugró menüt, és válaszd az Új hadtest pontot. Válassz egy tetszöleges
+tábornokot, és kattints a Tábornok választása gombra. Jelöld ki az
+egyik kisebb honvédezredet, és az Ezred áthelyezése gombbal tedd át
+az új hadtestbe. Zárd be az ablakot.
+xxx
+Állítsd az új hadtestet védekezés formációba:
+jobb kattintás / Formációváltás / Védekezés.
+Ezután válaszd ki Gaál hadtestét, vidd át Aradvárra, és állítsd
+ostrom formációba. Ezen a héten ennyi a teendö.
+xxx
+Kattints a jobbra mutató nyíl gombra.
+Ezzel befejezed a köröd, és a számítógép következik.
+xxx
+Az új héten folytassuk Arad ostromát.
+Válaszd ki Gaál hadtestét, és a felugró menüben válaszd
+az Erödágyúzás pontot.
+xxx
+A képernyö alján megjelenö üzenetek mutatják az eredményt.
+Ha minden jól ment, csökkent az eröd szintje.
+Ágyúzd meg még egyszer az erödöt.
+Az ágyúzás után Gaálnak nem marad mozgáspontja, ezért
+foglalkozzunk a többi területtel.
+xxx
+Délen, Versecen keresd meg Nagysándor hadtestét.
+Láthatod, hogy az elözö körben pihent, és nött a készenléte.
+Az információs panelen a tábornok tulajdonságait is látod:
+Kezdeményezés: segít eldönteni, ki lö elöször a csatában.
+Támadás: a tábornok tüzerö-bónusza, amikor a serege támad.
+Védekezés: a tábornok tüzerö-bónusza, amikor a serege védekezik.
+xxx
+A legjobb tábornokoknak különleges képességük is van.
+Ez a tábornok képének alsó részén olvasható. Vidd fölé az egeret,
+és megjelenik a magyarázat. Ha a tábornok képére kattintasz, még
+többet megtudhatsz róla.
+xxx
+Szeretnénk tudni, hol van az ellenség. Ehhez Nagysándor hadtestéböl
+egy huszár különítményt választunk le. Elöször a Hadtest részletekben
+oszd ketté a huszárezredet. Ezután a legkisebb huszárezredböl hozz
+létre új hadtestet (jobb kattintás, Új hadtest, válassz tábornokot,
+majd helyezd át a huszárokat).
+xxx
+Küldd a huszárokat a térképen Pancsova felé.
+Valahol ellenséges csapatokat kell találnod. Ha mégsem,
+foglald el Pancsovát.
+xxx
+Térjünk vissza Nagysándorhoz. Nem ö a legjobb ember erre a
+feladatra, ezért leváltjuk egy jobbra: Damjanichra.
+Jobb kattintás, Tábornokcsere, majd a képernyö alsó részén a
+Csere gomb. Zárd be az ablakot.
+xxx
+Válassz le egy kis helyörséget, és állítsd védekezésre.
+Damjanichot állítsd támadásra, és indulj el az elöbb felderített
+ellenség felé. Kiss hadtestével üldözd Stratimirovicsot. Ha lehet,
+támadd meg kétszer is.
+xxx
+Lépj a következö körre.
+Szegeden elkészültek a földsáncok. Ezeket második szintre is
+fejlesztheted: add ki újra a sáncépítés parancsot.
+A következö szint építése 4 hétig tart.
+xxx
+Gaál hadtestével ágyúzd tovább Arad erödjét. Ha az eröd szintje
+1-re csökkent, rohamozd meg! Az eröd lerombolása több körig is
+tarthat. Ha sikerült bevenni, tegyél bele egy kis helyörséget.
+A helyörség hadtestébe más hadtestekböl helyezhetsz át csapatokat.
+xxx
+Befejezted az oktató hadjáratot! Ha szeretnéd, folytasd, és üldözd
+tovább a szerb lázadókat. A hadjárat 1849 február végén ér véget.
+Sok sikert!
+xxx
+xxx

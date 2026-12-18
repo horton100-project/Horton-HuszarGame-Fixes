@@ -146,18 +146,65 @@ static void dbglog(const char *fmt, ...)
 #else
 #define dbglog(...) ((void)0)
 #endif
-static void *vt_tab[MAXVT];
-static void *vt_orig[MAXVT];
-static int vt_n;
+/* vtable-hook tabla: (vtable, index) -> eredeti fuggveny */
+#define MAXHOOK 64
+static void **hk_vt[MAXHOOK];
+static int hk_idx[MAXHOOK];
+static void *hk_orig[MAXHOOK];
+static int hk_n;
 static void *cs_tab[8], *cs_orig[8];
 static int cs_n;
 static HRESULT (WINAPI *o_DirectDrawCreateEx)(GUID *, LPVOID *, REFIID, IUnknown *);
 
-static void *orig_for(void *vt)
+static void *orig_of(void *obj, int idx)
 {
+    void **vt = *(void ***)obj;
     int i;
-    for (i = 0; i < vt_n; i++) if (vt_tab[i] == vt) return vt_orig[i];
+    for (i = 0; i < hk_n; i++) if (hk_vt[i] == vt && hk_idx[i] == idx) return hk_orig[i];
     return NULL;
+}
+
+static void hook_slot(void *obj, int idx, void *nw)
+{
+    void **vt = *(void ***)obj;
+    DWORD old;
+    if (orig_of(obj, idx) || hk_n >= MAXHOOK || vt[idx] == nw) return;
+    if (!VirtualProtect(&vt[idx], sizeof(void *), PAGE_READWRITE, &old)) return;
+    hk_vt[hk_n] = vt; hk_idx[hk_n] = idx; hk_orig[hk_n] = vt[idx]; hk_n++;
+    vt[idx] = nw;
+    VirtualProtect(&vt[idx], sizeof(void *), old, &old);
+}
+
+/* "mar javitott" feluletek halmaza (a felulet IUnknown identitasa szerint) */
+#define FIXSET 4096
+static void *fixed_set[FIXSET];
+static int in_fix;
+
+static void *identity(IUnknown *u)
+{
+    IUnknown *id = NULL;
+    if (FAILED(IUnknown_QueryInterface(u, &IID_IUnknown, (void **)&id)) || !id) return u;
+    IUnknown_Release(id);
+    return id;
+}
+static unsigned slot_of(void *p) { return ((DWORD_PTR)p >> 4) * 2654435761u % FIXSET; }
+static int is_fixed(void *id)
+{
+    unsigned i = slot_of(id), n;
+    for (n = 0; n < FIXSET && fixed_set[i]; n++, i = (i + 1) % FIXSET) if (fixed_set[i] == id) return 1;
+    return 0;
+}
+static void set_fixed(void *id, int on)
+{
+    unsigned i = slot_of(id), n;
+    for (n = 0; n < FIXSET && fixed_set[i]; n++, i = (i + 1) % FIXSET)
+        if (fixed_set[i] == id) { if (!on) fixed_set[i] = (void *)1; return; }  /* 1 = torolt hely */
+    if (on) {
+        i = slot_of(id);
+        for (n = 0; n < FIXSET; n++, i = (i + 1) % FIXSET)
+            if (!fixed_set[i] || fixed_set[i] == (void *)1) { fixed_set[i] = id; return; }
+        ZeroMemory(fixed_set, sizeof fixed_set);   /* tele: ujrakezdjuk */
+    }
 }
 
 static void fix_pixels(IUnknown *surf, DWORD key)
@@ -167,50 +214,89 @@ static void fix_pixels(IUnknown *surf, DWORD key)
     DWORD x, y;
     int kr = (key >> 16) & 255, kg = (key >> 8) & 255, kb = key & 255;
     if (FAILED(IUnknown_QueryInterface(surf, &IID_IDirectDrawSurface7, (void **)&s7)) || !s7) return;
+    in_fix++;
     ZeroMemory(&sd, sizeof sd);
     sd.dwSize = sizeof sd;
     if (SUCCEEDED(IDirectDrawSurface7_Lock(s7, NULL, &sd, DDLOCK_WAIT, NULL))) {
-        DWORD fixed = 0, exact = 0, first = sd.lpSurface ? *(DWORD *)sd.lpSurface : 0;
         if (sd.ddpfPixelFormat.dwRGBBitCount == 32 && sd.lpSurface) {
             for (y = 0; y < sd.dwHeight; y++) {
                 DWORD *row = (DWORD *)((BYTE *)sd.lpSurface + y * sd.lPitch);
                 for (x = 0; x < sd.dwWidth; x++) {
                     DWORD p = row[x];
                     int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
-                    if ((p & 0xFFFFFF) == key) exact++;
-                    else if (abs(r - kr) <= 8 && abs(g - kg) <= 8 && abs(b - kb) <= 8) {
-                        row[x] = (p & 0xFF000000) | key; fixed++;
-                    }
+                    if ((p & 0xFFFFFF) != key && abs(r - kr) <= 8 && abs(g - kg) <= 8 && abs(b - kb) <= 8)
+                        row[x] = (p & 0xFF000000) | key;
                 }
             }
         }
         IDirectDrawSurface7_Unlock(s7, NULL);
-        dbglog("SetColorKey key=%06lX %lux%lu bpp=%lu pix0=%08lX exact=%lu fixed=%lu", key, sd.dwWidth, sd.dwHeight,
-             sd.ddpfPixelFormat.dwRGBBitCount, first, exact, fixed);
-    } else dbglog("SetColorKey key=%06lX lock failed", key);
+    }
+    in_fix--;
     IDirectDrawSurface7_Release(s7);
+}
+
+/* forras-feluletet a rajzolas elott javitunk, ha van atlatszo szine es meg nem javitottuk */
+static void fix_source(IUnknown *src)
+{
+    IDirectDrawSurface7 *s7 = NULL;
+    DDCOLORKEY ck;
+    void *id;
+    if (!src || in_fix) return;
+    id = identity(src);
+    if (is_fixed(id)) return;
+    if (SUCCEEDED(IUnknown_QueryInterface(src, &IID_IDirectDrawSurface7, (void **)&s7)) && s7) {
+        if (SUCCEEDED(IDirectDrawSurface7_GetColorKey(s7, DDCKEY_SRCBLT, &ck)))
+            fix_pixels(src, ck.dwColorSpaceLowValue & 0xFFFFFF);
+        IDirectDrawSurface7_Release(s7);
+    }
+    set_fixed(id, 1);
+}
+static void mark_dirty(IUnknown *s)
+{
+    if (s && !in_fix) set_fixed(identity(s), 0);
 }
 
 static HRESULT WINAPI h_SetColorKey(IUnknown *self, DWORD flags, LPDDCOLORKEY ck)
 {
-    HRESULT (WINAPI *orig)(IUnknown *, DWORD, LPDDCOLORKEY) = orig_for(*(void **)self);
-    dbglog("SetColorKey call flags=%lX ck=%s raw=%08lX", flags, ck ? "y" : "n", ck ? ck->dwColorSpaceLowValue : 0);
-    if (ck && (flags & DDCKEY_SRCBLT))
-        fix_pixels(self, ck->dwColorSpaceLowValue & 0xFFFFFF);
-    return orig ? orig(self, flags, ck) : DDERR_GENERIC;
+    HRESULT (WINAPI *orig)(IUnknown *, DWORD, LPDDCOLORKEY) = orig_of(self, 29);
+    HRESULT r = orig ? orig(self, flags, ck) : DDERR_GENERIC;
+    if (ck && (flags & DDCKEY_SRCBLT)) mark_dirty(self);   /* a kovetkezo rajzolaskor javul */
+    return r;
+}
+static HRESULT WINAPI h_Blt(IUnknown *self, LPRECT dr, IUnknown *src, LPRECT sr, DWORD fl, LPDDBLTFX fx)
+{
+    HRESULT (WINAPI *orig)(IUnknown *, LPRECT, IUnknown *, LPRECT, DWORD, LPDDBLTFX) = orig_of(self, 5);
+    if (src && (fl & DDBLT_KEYSRC)) fix_source(src);
+    mark_dirty(self);
+    return orig ? orig(self, dr, src, sr, fl, fx) : DDERR_GENERIC;
+}
+static HRESULT WINAPI h_BltFast(IUnknown *self, DWORD x, DWORD y, IUnknown *src, LPRECT sr, DWORD tr)
+{
+    HRESULT (WINAPI *orig)(IUnknown *, DWORD, DWORD, IUnknown *, LPRECT, DWORD) = orig_of(self, 7);
+    if (src && (tr & DDBLTFAST_SRCCOLORKEY)) fix_source(src);
+    mark_dirty(self);
+    return orig ? orig(self, x, y, src, sr, tr) : DDERR_GENERIC;
+}
+static HRESULT WINAPI h_ReleaseDC(IUnknown *self, HDC dc)
+{
+    HRESULT (WINAPI *orig)(IUnknown *, HDC) = orig_of(self, 26);
+    mark_dirty(self);
+    return orig ? orig(self, dc) : DDERR_GENERIC;
+}
+static HRESULT WINAPI h_Unlock(IUnknown *self, void *p)
+{
+    HRESULT (WINAPI *orig)(IUnknown *, void *) = orig_of(self, 32);
+    mark_dirty(self);
+    return orig ? orig(self, p) : DDERR_GENERIC;
 }
 
-static void hook_vtable_slot(void *obj, int idx, void *nw)
+static void hook_surface_vt(IUnknown *s)
 {
-    void **vt = *(void ***)obj;
-    DWORD old;
-    if (orig_for(vt) || vt_n >= MAXVT) return;
-    if (!VirtualProtect(&vt[idx], sizeof(void *), PAGE_READWRITE, &old)) return;
-    vt_tab[vt_n] = vt;
-    vt_orig[vt_n] = vt[idx];
-    vt_n++;
-    vt[idx] = nw;
-    VirtualProtect(&vt[idx], sizeof(void *), old, &old);
+    hook_slot(s, 5, (void *)h_Blt);
+    hook_slot(s, 7, (void *)h_BltFast);
+    hook_slot(s, 26, (void *)h_ReleaseDC);
+    hook_slot(s, 29, (void *)h_SetColorKey);
+    hook_slot(s, 32, (void *)h_Unlock);
 }
 
 static HRESULT WINAPI h_CreateSurface(IUnknown *dd, void *desc, IUnknown **out, IUnknown *outer)
@@ -221,18 +307,19 @@ static HRESULT WINAPI h_CreateSurface(IUnknown *dd, void *desc, IUnknown **out, 
     for (i = 0; i < cs_n; i++) if (cs_tab[i] == *(void **)dd) orig = cs_orig[i];
     if (!orig) return DDERR_GENERIC;
     r = orig(dd, desc, out, outer);
-    dbglog("CreateSurface r=%08lX", r);
     if (SUCCEEDED(r) && out && *out) {
-        IUnknown *s1 = NULL, *s7 = NULL;
-        hook_vtable_slot(*out, 29, (void *)h_SetColorKey);
-        if (SUCCEEDED(IUnknown_QueryInterface(*out, &IID_IDirectDrawSurface, (void **)&s1)) && s1) {
-            hook_vtable_slot(s1, 29, (void *)h_SetColorKey);
-            IUnknown_Release(s1);
+        static const IID *iids[] = { &IID_IDirectDrawSurface, &IID_IDirectDrawSurface2, &IID_IDirectDrawSurface3,
+                                     &IID_IDirectDrawSurface4, &IID_IDirectDrawSurface7 };
+        IUnknown *x;
+        hook_surface_vt(*out);
+        for (i = 0; i < 5; i++) {
+            x = NULL;
+            if (SUCCEEDED(IUnknown_QueryInterface(*out, iids[i], (void **)&x)) && x) {
+                hook_surface_vt(x);
+                IUnknown_Release(x);
+            }
         }
-        if (SUCCEEDED(IUnknown_QueryInterface(*out, &IID_IDirectDrawSurface7, (void **)&s7)) && s7) {
-            hook_vtable_slot(s7, 29, (void *)h_SetColorKey);
-            IUnknown_Release(s7);
-        }
+        mark_dirty(*out);   /* uj felulet ugyanazon a cimen: ne higgyuk javitottnak */
     }
     return r;
 }
@@ -244,11 +331,10 @@ static void hook_create_surface(IUnknown *dd)
     int i;
     for (i = 0; i < cs_n; i++) if (cs_tab[i] == vt) return;
     if (cs_n >= 8) return;
-    if (!VirtualProtect(&vt[6], sizeof(void *), PAGE_READWRITE, &old)) { dbglog("VirtualProtect hiba"); return; }
+    if (!VirtualProtect(&vt[6], sizeof(void *), PAGE_READWRITE, &old)) return;
     cs_tab[cs_n] = vt; cs_orig[cs_n] = vt[6]; cs_n++;
     vt[6] = (void *)h_CreateSurface;
     VirtualProtect(&vt[6], sizeof(void *), old, &old);
-    dbglog("CreateSurface hook vt=%p", vt);
 }
 
 static HRESULT WINAPI h_DirectDrawCreateEx(GUID *g, LPVOID *out, REFIID iid, IUnknown *outer)
