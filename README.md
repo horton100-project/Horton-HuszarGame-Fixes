@@ -1,4 +1,6 @@
-# 1848 és Pro Libertate – Windows 10/11 javítás
+# Horton-HuszarGame-Fixes
+
+## 1848 és Pro Libertate – Windows 10/11 javítás
 
 Nem hivatalos javítás a Huszár Games (Hussar Games) két ingyenes, körökre osztott stratégiai játékához, hogy újra játszhatók legyenek Windows 10 és Windows 11 alatt:
 
@@ -22,11 +24,10 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) két ingyenes, körökre 
 
 ## Telepítés
 
-1. Telepítsd az eredeti játékot:
-   - **1848**: ingyenes Matrix Games / Battlefront kiadás, v1.3 (pl. `1848-Freedownload.exe`)
-   - **Pro Libertate**: v1.2
-   Mindkettő elérhető az Internet Archive-on: <https://archive.org/search?query=creator%3A%22Huszar+Games%22>
-2. Töltsd le a legfrissebb `1848-win11-fix.zip`-et a **Releases** oldalról, és csomagold ki.
+1. Telepítsd az eredeti játékot (mindkettő ingyenes):
+   - **1848** – Matrix Games / Battlefront kiadás, v1.3 (`1848-Freedownload.exe`): <https://archive.org/search?query=creator%3A%22Huszar+Games%22>
+   - **Pro Libertate** – v1.2 (`PLInstall12.exe`): <https://letoltokozpont.hu/letoltes_programok_reszletes.php?a=1149&k=23>
+2. Töltsd le a legfrissebb `Horton-HuszarGame-Fixes.zip`-et a **Releases** oldalról, és csomagold ki.
 3. PowerShellben futtasd, a játék mappáját megadva (a telepítő magától felismeri, melyik játék):
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Matrix Games\1848"

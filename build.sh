@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds all binaries of the 1848 Windows 11 fix with MinGW (Linux or WSL).
 #   sudo apt install gcc-mingw-w64-i686 git zip
-#   ./build.sh            -> dist/ and 1848-win11-fix.zip
+#   ./build.sh            -> dist/ and Horton-HuszarGame-Fixes.zip
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -44,6 +44,6 @@ cp telepites.ps1 README.md LICENSE dist/
 mkdir -p dist/nyelv/hu && cp -r nyelv/hu/Data dist/nyelv/hu/
 mkdir -p dist/licenses
 cp src/d3drm/COPYING.LIB dist/licenses/d3drm-LGPL-2.1.txt
-printf 'd3drm.dll: Wine project, LGPL-2.1, source: https://github.com/wine-mirror/wine/tree/%s/dlls/d3drm\nbuild script: build.sh in https://github.com/horton100-project/1848-win11-fix\n' "$WINE_COMMIT" > dist/licenses/d3drm-SOURCE.txt
-( cd dist && zip -qr ../1848-win11-fix.zip . )
-ls -la dist 1848-win11-fix.zip
+printf 'd3drm.dll: Wine project, LGPL-2.1, source: https://github.com/wine-mirror/wine/tree/%s/dlls/d3drm\nbuild script: build.sh in https://github.com/horton100-project/Horton-HuszarGame-Fixes\n' "$WINE_COMMIT" > dist/licenses/d3drm-SOURCE.txt
+( cd dist && zip -qr ../Horton-HuszarGame-Fixes.zip . )
+ls -la dist Horton-HuszarGame-Fixes.zip

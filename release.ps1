@@ -4,11 +4,11 @@
 #   Kiadas:
 #   .\release.ps1 -Verzio v0.1.0
 # Elofeltetel: git es GitHub CLI (gh), bejelentkezve (gh auth login).
-# Elso futaskor letrehozza a nyilvanos horton100-project/1848-win11-fix tarolot.
+# Elso futaskor letrehozza a nyilvanos horton100-project/Horton-HuszarGame-Fixes tarolot.
 # A tag feltoltese utan a GitHub Actions leforditja a csomagot es kiadja (Releases).
 param(
     [Parameter(Mandatory = $true)][string]$Verzio,
-    [string]$Repo = 'horton100-project/1848-win11-fix',
+    [string]$Repo = 'horton100-project/Horton-HuszarGame-Fixes',
     [switch]$CsakTeszt
 )
 $ErrorActionPreference = 'Stop'
@@ -27,9 +27,21 @@ if (git status --porcelain) { git commit -m "Kiadas $Verzio" | Out-Null }
 $ErrorActionPreference = 'Continue'
 gh repo view $Repo 2>&1 | Out-Null
 $repoExists = ($LASTEXITCODE -eq 0)
+# Atnevezes: a regi 1848-win11-fix tarolo -> uj nev (a GitHub a regi linkeket atiranyitja)
+$regiRepo = ($Repo.Split('/')[0]) + '/1848-win11-fix'
+if (-not $repoExists) {
+    gh repo view $regiRepo 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        gh repo rename ($Repo.Split('/')[1]) --repo $regiRepo --yes
+        if ($LASTEXITCODE -ne 0) { throw "Az atnevezes nem sikerult" }
+        gh repo edit $Repo --description "Windows 10/11 fixes for Hussar Games' strategy games (1848, Pro Libertate) - no game files included"
+        $repoExists = $true
+    }
+}
+if ($repoExists) { git remote set-url origin "https://github.com/$Repo.git" 2>&1 | Out-Null }
 $ErrorActionPreference = 'Stop'
 if (-not $repoExists) {
-    gh repo create $Repo --public --description "Windows 10/11 fix for the 1848 strategy game (Hussar Games, 2006) - no game files included" --source . --remote origin --push
+    gh repo create $Repo --public --description "Windows 10/11 fixes for Hussar Games' strategy games (1848, Pro Libertate) - no game files included" --source . --remote origin --push
 } else {
     if (-not (git remote | Select-String -Quiet '^origin$')) { git remote add origin "https://github.com/$Repo.git" }
     git push -u origin main
@@ -41,15 +53,15 @@ if ($CsakTeszt) {
     $run = gh run list --repo $Repo --branch main --limit 1 --json databaseId -q '.[0].databaseId'
     gh run watch $run --repo $Repo --exit-status
     if (Test-Path teszt) { Remove-Item -Recurse -Force teszt }
-    gh run download $run --repo $Repo --name 1848-win11-fix --dir teszt
-    Expand-Archive -Force teszt\1848-win11-fix.zip teszt\csomag
+    gh run download $run --repo $Repo --name Horton-HuszarGame-Fixes --dir teszt
+    Expand-Archive -Force teszt\Horton-HuszarGame-Fixes.zip teszt\csomag
     Write-Host ""
     Write-Host "Kesz. Probald ki egy jatek-MASOLATON, pl.:"
     Write-Host '  powershell -ExecutionPolicy Bypass -File .\teszt\csomag\telepites.ps1 -JatekMappa "C:\Jatek-teszt\1848"'
     exit 0
 }
 
-git tag -a $Verzio -m "1848 Windows 11 javitas $Verzio"
+git tag -a $Verzio -m "Huszar Games jatekok Windows 11 javitas $Verzio"
 git push origin $Verzio
 
 Write-Host "Tag feltoltve. A build allapota:"
