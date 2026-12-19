@@ -72,7 +72,11 @@ Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing
 
 Hungarian translation of the English texts is included (our own work, based on the game's texts); Hussar Games' original Hungarian texts are not published until we receive permission and are taken from your own installation.
 
-Install: run `telepites.ps1 -JatekMappa "<game folder>"` (the game is detected automatically), then start `1848_inditas.exe` (1848) or `Libertate_ablakos.exe` (Pro Libertate).
+Download the original games (both are freeware):
+- **1848** – Matrix Games / Battlefront edition, v1.3 (`1848-Freedownload.exe`): <https://archive.org/search?query=creator%3A%22Huszar+Games%22>
+- **Pro Libertate** – v1.2 (`PLInstall12.exe`): <https://letoltokozpont.hu/letoltes_programok_reszletes.php?a=1149&k=23>
+
+Install: download `Horton-HuszarGame-Fixes.zip` from **Releases**, unpack it, run `telepites.ps1 -JatekMappa "<game folder>"` in PowerShell (the game is detected automatically), then start `1848_inditas.exe` (1848) or `Libertate_ablakos.exe` (Pro Libertate).
 
 Licenses: own code MIT; `d3drm.dll` LGPL-2.1 (Wine). The game itself belongs to its rights holders.
 
