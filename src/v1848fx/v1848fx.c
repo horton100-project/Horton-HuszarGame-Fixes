@@ -1,8 +1,9 @@
 /*
- * v1848fx.dll - Windows 10/11 compatibility fix for the game "1848" (Hussar Games, 2006,
- * Matrix Games / Battlefront freeware edition, version 1.3).
+ * v1848fx.dll - Windows 10/11 compatibility fix for the games "1848" and "Pro Libertate"
+ * (Hussar Games, 2006). 1848: Matrix Games / Battlefront freeware edition v1.3; Pro Libertate v1.2.
  *
- * Loaded by the patched executable (1848_ablakos.exe) in place of version.dll.
+ * Loaded by the patched executables (1848_ablakos.exe, Libertate_ablakos.exe) in place of
+ * version.dll; the game is recognised by its image size, unknown executables are left alone.
  *  - forwards the version.dll API to the system DLL
  *  - shows only the primary monitor to the game (multi-monitor fix)
  *  - stretches the game window to the full primary monitor and adjusts the
@@ -105,7 +106,6 @@ static int WINAPI h_GetSystemMetrics(int i)
 }
 
 /* Az 1848.exe (v1.3, Matrix kiadas) user32 importjainak helye (RVA) */
-#define RVA_GetSystemMetrics 0x2f268c
 
 static void patch_slot(BYTE *base, DWORD rva, void *nw, void **orig)
 {
@@ -116,6 +116,25 @@ static void patch_slot(BYTE *base, DWORD rva, void *nw, void **orig)
     *slot = nw;
     VirtualProtect(slot, sizeof(void *), old, &old);
 }
+
+/* ---- Tamogatott jatekok: a cimek jatekonkent kulonboznek ---- */
+typedef struct {
+    DWORD size_of_image;
+    DWORD gsm, swp, cwe, gpa1, gpa2, lsa1, lsa2, lsw;   /* IAT-helyek (RVA) */
+    DWORD view_w1, view_h1, view_w2, view_h2;           /* terkep-nezet konstansok (VA) */
+    DWORD battle_w1, battle_h1, battle_w2, battle_h2;   /* csatater-ablak meret (mov edx, imm) */
+    int hu_strings;                                     /* Matrix-kiadas angol maradvanyai */
+} game_cfg;
+
+static const game_cfg games[] = {
+    /* 1848 v1.3 (Matrix Games / Battlefront ingyenes kiadas) */
+    { 0x3DB000, 0x2f268c, 0x2f2574, 0x2f252c, 0x2f21e8, 0x2f2360, 0x2f2250, 0x2f2620, 0x2f261c,
+      0x54318d, 0x5431a8, 0x5431b9, 0x5431d4, 0, 0, 0, 0, 1 },
+    /* Pro Libertate v1.2 (Huszar Games) */
+    { 0x5EE000, 0x41c6b0, 0x41c598, 0x41c554, 0x41c200, 0x41c384, 0x41c26c, 0x41c644, 0x41c640,
+      0x590d0f, 0x590d2a, 0x590d38, 0x590d53, 0x54fbce, 0x54fbdd, 0x54fc1c, 0x54fc2b, 0 },
+};
+static const game_cfg *G;
 
 /* A Delphi 7 MultiMon egysege GetProcAddress-szel keri le a GetSystemMetrics-et */
 /* ---- Atlatszosag javitas ----
@@ -373,8 +392,6 @@ static FARPROC WINAPI h_GetProcAddress(HMODULE m, LPCSTR n)
     return r;
 }
 
-#define RVA_GetProcAddress1 0x2f21e8
-#define RVA_GetProcAddress2 0x2f2360
 
 /* A jatekablak (TGamesForm) kinyujtasa a fo monitor teljes meretere */
 static BOOL (WINAPI *o_SetWindowPos)(HWND, HWND, int, int, int, int, UINT);
@@ -408,8 +425,6 @@ static HWND WINAPI h_CreateWindowExA(DWORD ex, LPCSTR cls, LPCSTR name, DWORD st
     return o_CreateWindowExA(ex, cls, name, st, x, y, w, hgt, parent, menu, inst, param);
 }
 
-#define RVA_SetWindowPos 0x2f2574
-#define RVA_CreateWindowExA 0x2f252c
 
 /* A jatek a terkep latható meretet (gorgetesi hatarok) a felbontas-beallitasbol szamolja:
    1024x768 -> szelesseg 1024 - bal panel, magassag 768 (1280x1024 hasonloan).
@@ -428,10 +443,16 @@ static void patch_imm_at(BYTE *base, DWORD va, int off, BYTE op, DWORD val)
 static void patch_resolution(BYTE *base)
 {
     int w = o_GetSystemMetrics(SM_CXSCREEN), h = o_GetSystemMetrics(SM_CYSCREEN);
-    patch_imm_at(base, 0x54318d, 1, 0xBA, w);   /* mov edx, 1024  -> w */
-    patch_imm_at(base, 0x5431a8, 2, 0xC7, h);   /* mov [eax], 768 -> h */
-    patch_imm_at(base, 0x5431b9, 1, 0xBA, w);   /* mov edx, 1280  -> w */
-    patch_imm_at(base, 0x5431d4, 2, 0xC7, h);   /* mov [eax], 1024 -> h */
+    patch_imm_at(base, G->view_w1, 1, 0xBA, w);   /* mov edx, 1024  -> w */
+    patch_imm_at(base, G->view_h1, 2, 0xC7, h);   /* mov [eax], 768 -> h */
+    patch_imm_at(base, G->view_w2, 1, 0xBA, w);   /* mov edx, 1280  -> w */
+    patch_imm_at(base, G->view_h2, 2, 0xC7, h);   /* mov [eax], 1024 -> h */
+    if (G->battle_w1) {                            /* taktikai csatater ablaka */
+        patch_imm_at(base, G->battle_w1, 1, 0xBA, w);
+        patch_imm_at(base, G->battle_h1, 1, 0xBA, h);
+        patch_imm_at(base, G->battle_w2, 1, 0xBA, w);
+        patch_imm_at(base, G->battle_h2, 1, 0xBA, h);
+    }
     dbglog("terkep nezet: %dx%d", w, h);
 }
 
@@ -471,7 +492,7 @@ static const struct { UINT id; const wchar_t *hu; } hu_str[] = {
 static const wchar_t *hu_lookup(UINT id)
 {
     int i;
-    if (!is_hungarian()) return NULL;
+    if (!G || !G->hu_strings || !is_hungarian()) return NULL;
     for (i = 0; i < (int)(sizeof hu_str / sizeof hu_str[0]); i++)
         if (hu_str[i].id == id) return hu_str[i].hu;
     return NULL;
@@ -511,31 +532,28 @@ static int WINAPI h_LoadStringW(HINSTANCE h, UINT id, LPWSTR buf, int n)
     return o_LoadStringW(h, id, buf, n);
 }
 
-#define RVA_LoadStringA1 0x2f2250
-#define RVA_LoadStringW  0x2f261c
-#define RVA_LoadStringA2 0x2f2620
 
 static void patch_iat(void)
 {
     BYTE *base = (BYTE *)GetModuleHandleA(NULL);
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)base;
     IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + dos->e_lfanew);
-    /* csak a vart exe-n dolgozunk (meret ellenorzes) */
-    if (nt->OptionalHeader.SizeOfImage != 0x3DB000) return;
-    if (*(DWORD_PTR *)(base + RVA_GetSystemMetrics) == 0) return;
-    patch_slot(base, RVA_GetSystemMetrics, (void *)h_GetSystemMetrics, (void **)&o_GetSystemMetrics);
+    int i;
+    void *dummy;
+    for (i = 0; i < (int)(sizeof games / sizeof games[0]); i++)
+        if (nt->OptionalHeader.SizeOfImage == games[i].size_of_image) G = &games[i];
+    if (!G) return;                              /* ismeretlen exe: nem nyulunk semmihez */
+    if (*(DWORD_PTR *)(base + G->gsm) == 0) { G = NULL; return; }
+    patch_slot(base, G->gsm, (void *)h_GetSystemMetrics, (void **)&o_GetSystemMetrics);
     patch_resolution(base);
-    patch_slot(base, RVA_LoadStringA1, (void *)h_LoadStringA, (void **)&o_LoadStringA);
-    patch_slot(base, RVA_LoadStringA2, (void *)h_LoadStringA2, (void **)&o_LoadStringA2);
-    patch_slot(base, RVA_LoadStringW, (void *)h_LoadStringW, (void **)&o_LoadStringW);
-    patch_slot(base, RVA_SetWindowPos, (void *)h_SetWindowPos, (void **)&o_SetWindowPos);
-    patch_slot(base, RVA_CreateWindowExA, (void *)h_CreateWindowExA, (void **)&o_CreateWindowExA);
+    patch_slot(base, G->lsa1, (void *)h_LoadStringA, (void **)&o_LoadStringA);
+    patch_slot(base, G->lsa2, (void *)h_LoadStringA2, (void **)&o_LoadStringA2);
+    patch_slot(base, G->lsw, (void *)h_LoadStringW, (void **)&o_LoadStringW);
+    patch_slot(base, G->swp, (void *)h_SetWindowPos, (void **)&o_SetWindowPos);
+    patch_slot(base, G->cwe, (void *)h_CreateWindowExA, (void **)&o_CreateWindowExA);
     o_GetProcAddress = (void *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "GetProcAddress");
-    {
-        void *dummy;
-        patch_slot(base, RVA_GetProcAddress1, (void *)h_GetProcAddress, &dummy);
-        patch_slot(base, RVA_GetProcAddress2, (void *)h_GetProcAddress, &dummy);
-    }
+    patch_slot(base, G->gpa1, (void *)h_GetProcAddress, &dummy);
+    patch_slot(base, G->gpa2, (void *)h_GetProcAddress, &dummy);
 }
 
 BOOL WINAPI DllMain(HINSTANCE h, DWORD r, LPVOID p)

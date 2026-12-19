@@ -1,8 +1,11 @@
-# 1848 – Windows 10/11 javítás
+# 1848 és Pro Libertate – Windows 10/11 javítás
 
-Nem hivatalos javítás a Huszár Games (Hussar Games) **1848** című, 2006-os, ingyenes körökre osztott stratégiai játékához, hogy újra játszható legyen Windows 10 és Windows 11 alatt.
+Nem hivatalos javítás a Huszár Games (Hussar Games) két ingyenes, körökre osztott stratégiai játékához, hogy újra játszhatók legyenek Windows 10 és Windows 11 alatt:
 
-> **Fontos:** ez a tároló **nem tartalmazza a játékot** és semmilyen részét (exe, grafika, szövegek). A játék a jogtulajdonosok (Huszár Games) tulajdona. A javítás a már telepített, eredeti játékot igazítja a mai Windowshoz.
+- **1848** (2006) – az 1848–49-es forradalom és szabadságharc; a Matrix Games / Battlefront ingyenes kiadása, v1.3
+- **Pro Libertate** (2006) – a Rákóczi-szabadságharc (1703–1711) és az amerikai függetlenségi háború; Huszár Games, v1.2
+
+> **Fontos:** ez a tároló **nem tartalmazza a játékokat** és semmilyen részét (exe, grafika, szövegek). A játék a jogtulajdonosok (Huszár Games) tulajdona. A javítás a már telepített, eredeti játékot igazítja a mai Windowshoz.
 
 ## Mit javít?
 
@@ -13,20 +16,27 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) **1848** című, 2006-os,
 | „Surface cannot be made” – a 3992×2594-es térképfelület nem jön létre | felületek a rendszermemóriában, 4 GB-os címtér (LAA) |
 | Több monitoron szétcsúszó, félbevágott ablakok | a játék csak a fő monitort látja |
 | A játékablak csak 1024×768, mögötte kilátszik a menü | a játékablak a teljes fő monitort kitölti, a térkép a monitor méretéhez igazodik |
+| Pro Libertate: a taktikai csatatér csak 1024×768-as | a csatatér is a teljes monitort kitölti |
 | Kék háttér az egységek körül (16 bites sprite-ok 32 bites felületen) | átlátszó szín (color key) javítása |
 | A magyar módban angolul maradt menüpontok és üzenetek | magyar szövegek, nyelvválasztó indító |
 
 ## Telepítés
 
-1. Telepítsd az eredeti játékot (ingyenes, Matrix Games / Battlefront kiadás, v1.3, pl. `1848-Freedownload.exe`).
+1. Telepítsd az eredeti játékot:
+   - **1848**: ingyenes Matrix Games / Battlefront kiadás, v1.3 (pl. `1848-Freedownload.exe`)
+   - **Pro Libertate**: v1.2
+   Mindkettő elérhető az Internet Archive-on: <https://archive.org/search?query=creator%3A%22Huszar+Games%22>
 2. Töltsd le a legfrissebb `1848-win11-fix.zip`-et a **Releases** oldalról, és csomagold ki.
-3. PowerShellben futtasd (a játék mappáját add meg):
+3. PowerShellben futtasd, a játék mappáját megadva (a telepítő magától felismeri, melyik játék):
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Matrix Games\1848"
+   powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Jatekok\Pro_Libertate"
    ```
-4. Indítás: `1848_inditas.exe` a játék mappájában (nyelvválasztó: Magyar / English).
+4. Indítás:
+   - **1848**: `1848_inditas.exe` (nyelvválasztó: Magyar / English)
+   - **Pro Libertate**: `Libertate_ablakos.exe`
 
-A telepítő ellenőrzi, hogy az eredeti `1848.exe` a várt verzió-e (MD5), az eredetihez nem nyúl, hanem egy javított másolatot készít (`1848_ablakos.exe`).
+A telepítő ellenőrzi, hogy az eredeti exe a várt verzió-e (MD5), az eredetihez nem nyúl, hanem egy javított másolatot készít.
 
 ## Magyar fordítás
 
@@ -53,15 +63,15 @@ sudo apt install gcc-mingw-w64-i686 git zip
 
 ---
 
-# 1848 – Windows 10/11 fix (English)
+# 1848 & Pro Libertate – Windows 10/11 fix (English)
 
-Unofficial compatibility fix for **1848** (Hussar Games, 2006, freeware turn-based strategy) so it runs on Windows 10/11 again. This repository contains **no game files**; it patches your existing installation (Matrix Games / Battlefront freeware edition, v1.3).
+Unofficial compatibility fix for **1848** and **Pro Libertate** (Hussar Games, 2006, freeware turn-based strategy games) so they run on Windows 10/11 again. This repository contains **no game files**; it patches your existing installation (1848: Matrix Games / Battlefront freeware edition v1.3; Pro Libertate v1.2).
 
 Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing map surface creation, multi-monitor window placement, full-screen game window with correct map scrolling, colour-key transparency of 16-bit sprites, Hungarian strings left in English, language selector launcher.
 
 Hungarian translation of the English texts is included (our own work, based on the game's texts); Hussar Games' original Hungarian texts are not published until we receive permission and are taken from your own installation.
 
-Install: run `telepites.ps1 -JatekMappa "<game folder>"`, then start `1848_inditas.exe`.
+Install: run `telepites.ps1 -JatekMappa "<game folder>"` (the game is detected automatically), then start `1848_inditas.exe` (1848) or `Libertate_ablakos.exe` (Pro Libertate).
 
 Licenses: own code MIT; `d3drm.dll` LGPL-2.1 (Wine). The game itself belongs to its rights holders.
 
