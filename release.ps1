@@ -61,8 +61,13 @@ if ($CsakTeszt) {
     exit 0
 }
 
+# ne adjunk ki ketszer ugyanazt a verziot
+git rev-parse -q --verify "refs/tags/$Verzio" 2>&1 | Out-Null
+if ($LASTEXITCODE -eq 0) { throw "A(z) $Verzio verzio mar ki van adva. Adj meg ujabb verzioszamot (pl. v0.2.1)." }
+
 git tag -a $Verzio -m "Huszar Games jatekok Windows 11 javitas $Verzio"
 git push origin $Verzio
+if ($LASTEXITCODE -ne 0) { throw "A verziocimke feltoltese nem sikerult" }
 
 Write-Host "Tag feltoltve. A build allapota:"
 Start-Sleep -Seconds 5
