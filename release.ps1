@@ -51,9 +51,12 @@ if ($CsakTeszt) {
     Write-Host "Build folyamatban (GitHub Actions)..."
     Start-Sleep -Seconds 8
     $run = gh run list --repo $Repo --branch main --limit 1 --json databaseId -q '.[0].databaseId'
+    if (-not $run) { throw "Nem sikerult lekerdezni a buildet (halozati hiba?). Futtasd ujra ugyanezt a parancsot." }
     gh run watch $run --repo $Repo --exit-status
+    if ($LASTEXITCODE -ne 0) { throw "A build figyelese nem sikerult vagy a build hibas (run $run). Futtasd ujra ugyanezt a parancsot." }
     if (Test-Path teszt) { Remove-Item -Recurse -Force teszt }
     gh run download $run --repo $Repo --name Horton-HuszarGame-Fixes --dir teszt
+    if ($LASTEXITCODE -ne 0) { throw "A csomag letoltese nem sikerult (halozati hiba?). Futtasd ujra ugyanezt a parancsot." }
     Expand-Archive -Force teszt\Horton-HuszarGame-Fixes.zip teszt\csomag
     Write-Host ""
     Write-Host "Kesz. Probald ki egy jatek-MASOLATON, pl.:"
