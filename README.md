@@ -1,11 +1,12 @@
 # Horton-HuszarGame-Fixes
 
-## 1848 és Pro Libertate – Windows 10/11 javítás
+## 1848, Pro Libertate és Hunyadi hadai – Windows 10/11 javítás
 
-Nem hivatalos javítás a Huszár Games (Hussar Games) két ingyenes, körökre osztott stratégiai játékához, hogy újra játszhatók legyenek Windows 10 és Windows 11 alatt:
+Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre osztott stratégiai játékához, hogy újra játszhatók legyenek Windows 10 és Windows 11 alatt:
 
 - **1848** (2006) – az 1848–49-es forradalom és szabadságharc; a Matrix Games / Battlefront ingyenes kiadása, v1.3
-- **Pro Libertate** (2006) – a Rákóczi-szabadságharc (1703–1711) és az amerikai függetlenségi háború; Huszár Games, v1.2
+- **Pro Libertate** (2006) – a Rákóczi-szabadságharc (1703–1711) és az amerikai függetlenségi háború; Huszár Games, v1.2, v1.50 és v1.70
+- **Hunyadi hadai** (2008) – Hunyadi János háborúi; Huszár Games, v1.00
 
 > **Fontos:** ez a tároló **nem tartalmazza a játékokat** és semmilyen részét (exe, grafika, szövegek). A játék a jogtulajdonosok (Huszár Games) tulajdona. A javítás a már telepített, eredeti játékot igazítja a mai Windowshoz.
 
@@ -18,24 +19,27 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) két ingyenes, körökre 
 | „Surface cannot be made” – a 3992×2594-es térképfelület nem jön létre | felületek a rendszermemóriában, 4 GB-os címtér (LAA) |
 | Több monitoron szétcsúszó, félbevágott ablakok | a játék csak a fő monitort látja |
 | A játékablak csak 1024×768, mögötte kilátszik a menü | a játékablak a teljes fő monitort kitölti, a térkép a monitor méretéhez igazodik |
-| Pro Libertate: a taktikai csatatér csak 1024×768-as | a csatatér is a teljes monitort kitölti |
+| Pro Libertate, Hunyadi hadai: a taktikai csatatér csak 1024×768-as | a csatatér is a teljes monitort kitölti |
 | Kék háttér az egységek körül (16 bites sprite-ok 32 bites felületen) | átlátszó szín (color key) javítása |
 | A magyar módban angolul maradt menüpontok és üzenetek | magyar szövegek, nyelvválasztó indító |
 
 ## Telepítés
 
-1. Telepítsd az eredeti játékot (mindkettő ingyenes):
+1. Telepítsd az eredeti játékot (mind ingyenes):
    - **1848** – Matrix Games / Battlefront kiadás, v1.3 (`1848-Freedownload.exe`): <https://archive.org/search?query=creator%3A%22Huszar+Games%22>
    - **Pro Libertate** – v1.2 (`PLInstall12.exe`): <https://letoltokozpont.hu/letoltes_programok_reszletes.php?a=1149&k=23>
+   - **Pro Libertate** – v1.50 (`PLInstall150.exe`) és a hivatalos 1.70-es javítócsomag (`PL170javito.zip`, a 1.50-re kell rámásolni), valamint **Hunyadi hadai** v1.00: az Index Fórum „1848 magyar stratégiai játék” témájában (bulldozerecske hozzászólásai): <https://indexforum.hu/Article/showArticle?la=55944833&t=9119130>
 2. Töltsd le a legfrissebb `Horton-HuszarGame-Fixes.zip`-et a **Releases** oldalról, és csomagold ki.
 3. PowerShellben futtasd, a játék mappáját megadva (a telepítő magától felismeri, melyik játék):
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Matrix Games\1848"
    powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Jatekok\Pro_Libertate"
+   powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Jatekok\Hunyadi_hadai"
    ```
 4. Indítás:
    - **1848**: `1848_inditas.exe` (nyelvválasztó: Magyar / English)
    - **Pro Libertate**: `Libertate_ablakos.exe`
+   - **Hunyadi hadai**: `Hunyadi_ablakos.exe`
 
 A telepítő ellenőrzi, hogy az eredeti exe a várt verzió-e (MD5), az eredetihez nem nyúl, hanem egy javított másolatot készít.
 
@@ -64,19 +68,20 @@ sudo apt install gcc-mingw-w64-i686 git zip
 
 ---
 
-# 1848 & Pro Libertate – Windows 10/11 fix (English)
+# 1848, Pro Libertate & Hunyadi hadai – Windows 10/11 fix (English)
 
-Unofficial compatibility fix for **1848** and **Pro Libertate** (Hussar Games, 2006, freeware turn-based strategy games) so they run on Windows 10/11 again. This repository contains **no game files**; it patches your existing installation (1848: Matrix Games / Battlefront freeware edition v1.3; Pro Libertate v1.2).
+Unofficial compatibility fix for **1848**, **Pro Libertate** and **Hunyadi hadai** (Hussar Games, 2006–2008, freeware turn-based strategy games) so they run on Windows 10/11 again. This repository contains **no game files**; it patches your existing installation (1848: Matrix Games / Battlefront freeware edition v1.3; Pro Libertate v1.2, v1.50 or v1.70; Hunyadi hadai v1.00).
 
 Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing map surface creation, multi-monitor window placement, full-screen game window with correct map scrolling, colour-key transparency of 16-bit sprites, Hungarian strings left in English, language selector launcher.
 
 Hungarian translation of the English texts is included (our own work, based on the game's texts); Hussar Games' original Hungarian texts are not published until we receive permission and are taken from your own installation.
 
-Download the original games (both are freeware):
+Download the original games (all freeware):
 - **1848** – Matrix Games / Battlefront edition, v1.3 (`1848-Freedownload.exe`): <https://archive.org/search?query=creator%3A%22Huszar+Games%22>
 - **Pro Libertate** – v1.2 (`PLInstall12.exe`): <https://letoltokozpont.hu/letoltes_programok_reszletes.php?a=1149&k=23>
+- **Pro Libertate** v1.50 (`PLInstall150.exe`) with the official 1.70 patch (`PL170javito.zip`, copy it over 1.50), and **Hunyadi hadai** v1.00: posts by bulldozerecske in the Index Fórum topic: <https://indexforum.hu/Article/showArticle?la=55944833&t=9119130>
 
-Install: download `Horton-HuszarGame-Fixes.zip` from **Releases**, unpack it, run `telepites.ps1 -JatekMappa "<game folder>"` in PowerShell (the game is detected automatically), then start `1848_inditas.exe` (1848) or `Libertate_ablakos.exe` (Pro Libertate).
+Install: download `Horton-HuszarGame-Fixes.zip` from **Releases**, unpack it, run `telepites.ps1 -JatekMappa "<game folder>"` in PowerShell (the game is detected automatically), then start `1848_inditas.exe` (1848), `Libertate_ablakos.exe` (Pro Libertate) or `Hunyadi_ablakos.exe` (Hunyadi hadai).
 
 Licenses: own code MIT; `d3drm.dll` LGPL-2.1 (Wine). The game itself belongs to its rights holders.
 

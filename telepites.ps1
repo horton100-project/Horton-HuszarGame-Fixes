@@ -1,11 +1,13 @@
-# 1848 es Pro Libertate - Windows 10/11 javitas telepito / installer
+# 1848, Pro Libertate es Hunyadi hadai - Windows 10/11 javitas telepito / installer
 # Hasznalat / usage (PowerShell):
 #   powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Matrix Games\1848"
 #   powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\...\Pro_Libertate"
+#   powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\...\Hunyadi_hadai"
 #
 # A telepito NEM tartalmaz semmit az eredeti jatekokbol. A mar telepitett, eredeti exe-bol
-# (1848 v1.3 Matrix/Battlefront kiadas, vagy Pro Libertate v1.2) keszit egy javitott masolatot
-# (1848_ablakos.exe / Libertate_ablakos.exe), az eredetihez nem nyul.
+# (1848 v1.3 Matrix/Battlefront kiadas; Pro Libertate v1.2, v1.50 vagy v1.70; Hunyadi hadai v1.00)
+# keszit egy javitott masolatot (1848_ablakos.exe / Libertate_ablakos.exe / Hunyadi_ablakos.exe),
+# az eredetihez nem nyul.
 param(
     [string]$JatekMappa = "C:\Matrix Games\1848"
 )
@@ -24,40 +26,44 @@ function Patch([int]$offset, [byte[]]$old, [byte[]]$new) {
 
 $exe1848 = Join-Path $JatekMappa '1848.exe'
 $exeLib  = Join-Path $JatekMappa 'Libertate.exe'
+$exeHun  = Join-Path $JatekMappa 'Hunyadi.exe'
 if (Test-Path $exe1848) {
-    $jatek = '1848'; $exe = $exe1848; $expectedMd5 = '76D53CBD937EEB57DA6609132FE3E312'
-    $out = Join-Path $JatekMappa '1848_ablakos.exe'
+    $jatek = '1848'; $exe = $exe1848; $out = Join-Path $JatekMappa '1848_ablakos.exe'
 } elseif (Test-Path $exeLib) {
-    $jatek = 'ProLibertate'; $exe = $exeLib; $expectedMd5 = 'AEE4EEDB0E08E8B31C4B34C264DECB67'
-    $out = Join-Path $JatekMappa 'Libertate_ablakos.exe'
+    $jatek = 'ProLibertate'; $exe = $exeLib; $out = Join-Path $JatekMappa 'Libertate_ablakos.exe'
+} elseif (Test-Path $exeHun) {
+    $jatek = 'Hunyadi'; $exe = $exeHun; $out = Join-Path $JatekMappa 'Hunyadi_ablakos.exe'
 } else {
-    Say "Nem talalom az 1848.exe-t vagy a Libertate.exe-t itt: $JatekMappa" "Neither 1848.exe nor Libertate.exe found in $JatekMappa"
+    Say "Nem talalom az 1848.exe-t, a Libertate.exe-t vagy a Hunyadi.exe-t itt: $JatekMappa" "No 1848.exe, Libertate.exe or Hunyadi.exe found in $JatekMappa"
     Say "Add meg a jatek mappajat: -JatekMappa ""C:\...""" "Pass the game folder with -JatekMappa"
     exit 1
 }
 
+# Tamogatott verziok (MD5) -> javitasok: version.dll helye, majd a DFM-ek FullScreen/SelectDriver helyei
+$verziok = @{
+    '76D53CBD937EEB57DA6609132FE3E312' = @{ Nev = '1848 v1.3';           Ver = 0x15DD29; FS = @(0x1BD42D);           SD = @(0x1BD48A) }
+    'AEE4EEDB0E08E8B31C4B34C264DECB67' = @{ Nev = 'Pro Libertate v1.2';  Ver = 0x1A9FD5; FS = @(0x249C53, 0x1D150B); SD = @(0x249CB0) }
+    '8C8BCA6398DEE6319474FD529251F819' = @{ Nev = 'Pro Libertate v1.50'; Ver = 0x1D8FBD; FS = @(0x204BB2, 0x2785BA); SD = @(0x204C0F, 0x278617) }
+    'FAD794C867421B6D3806BE3578B47EB5' = @{ Nev = 'Pro Libertate v1.70'; Ver = 0x1E2601; FS = @(0x20E9AA, 0x285F3E); SD = @(0x20EA07, 0x285F9B) }
+    'F3CB29275509BC99814985F8A2A23D14' = @{ Nev = 'Hunyadi hadai v1.00'; Ver = 0x2067E9; FS = @(0x236330, 0x2D08F8); SD = @(0x23638D, 0x2D0955) }
+}
 $md5 = (Get-FileHash -Algorithm MD5 $exe).Hash
-if ($md5 -ne $expectedMd5) {
-    Say "Ez nem a vart verzio ($jatek). MD5: $md5" "Unexpected $jatek version. MD5: $md5"
+$v = $verziok[$md5]
+if (-not $v) {
+    Say "Ez nem tamogatott verzio ($jatek). MD5: $md5" "Unsupported $jatek version. MD5: $md5"
     exit 1
 }
+Say "Felismert jatek: $($v.Nev)" "Detected: $($v.Nev)"
 $script:bytes = [System.IO.File]::ReadAllBytes($exe)
 
-if ($jatek -eq '1848') {
-    # 1848 v1.3 (Matrix Games / Battlefront ingyenes kiadas)
-    Patch 0x116 ([byte[]](0x8E)) ([byte[]](0xAE))                                   # 4 GB cimter (LAA)
-    Patch 0x15DD29 $ascii.GetBytes('ersion') $ascii.GetBytes('1848fx')              # version.dll -> v1848fx.dll
-    Patch 0x1BD42D $ascii.GetBytes('FullScreen') $ascii.GetBytes('WaitVBlank')      # terkep: ablakos mod
-    Patch 0x1BD48A $ascii.GetBytes('electDriver') $ascii.GetBytes('ystemMemory')    # terkep: rendszermemoria
-} else {
-    # Pro Libertate v1.2 (Huszar Games)
-    Patch 0x116 ([byte[]](0x8E)) ([byte[]](0xAE))                                   # 4 GB cimter (LAA)
-    Patch 0x1A9FD5 $ascii.GetBytes('ersion') $ascii.GetBytes('1848fx')              # version.dll -> v1848fx.dll
-    Patch 0x249C53 $ascii.GetBytes('FullScreen') $ascii.GetBytes('WaitVBlank')      # terkep: ablakos mod
-    Patch 0x249CB0 $ascii.GetBytes('electDriver') $ascii.GetBytes('ystemMemory')    # terkep: rendszermemoria
-    Patch 0x1D150B $ascii.GetBytes('FullScreen') $ascii.GetBytes('WaitVBlank')      # csatater: ablakos mod
-    Patch 0x1D155C $ascii.GetBytes('RetainedMode') $ascii.GetBytes('SystemMemory')  # csatater: rendszermemoria
-    Patch 0x1D1576 $ascii.GetBytes('SelectDriver') $ascii.GetBytes('DirectX7Mode') # csatater: alap meghajto
+Patch 0x116 ([byte[]](0x8E)) ([byte[]](0xAE))                                       # 4 GB cimter (LAA)
+Patch $v.Ver $ascii.GetBytes('ersion') $ascii.GetBytes('1848fx')                    # version.dll -> v1848fx.dll
+foreach ($o in $v.FS) { Patch $o $ascii.GetBytes('FullScreen') $ascii.GetBytes('WaitVBlank') }   # ablakos mod
+foreach ($o in $v.SD) { Patch $o $ascii.GetBytes('electDriver') $ascii.GetBytes('ystemMemory') } # rendszermemoria
+if ($md5 -eq 'AEE4EEDB0E08E8B31C4B34C264DECB67') {
+    # Pro Libertate v1.2 csatater-urlapja: Retained Mode es meghajtovalasztas kikapcsolasa
+    Patch 0x1D155C $ascii.GetBytes('RetainedMode') $ascii.GetBytes('SystemMemory')
+    Patch 0x1D1576 $ascii.GetBytes('SelectDriver') $ascii.GetBytes('DirectX7Mode')
 }
 
 [System.IO.File]::WriteAllBytes($out, $script:bytes)
@@ -97,5 +103,6 @@ if ($jatek -eq '1848' -and (Test-Path $huSrc)) {
 if ($jatek -eq '1848') {
     Say "Kesz! Inditas: 1848_inditas.exe" "Done! Start the game with 1848_inditas.exe"
 } else {
-    Say "Kesz! Inditas: Libertate_ablakos.exe" "Done! Start the game with Libertate_ablakos.exe"
+    $nev = Split-Path -Leaf $out
+    Say "Kesz! Inditas: $nev" "Done! Start the game with $nev"
 }

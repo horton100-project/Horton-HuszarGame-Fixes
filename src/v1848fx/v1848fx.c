@@ -1,6 +1,7 @@
 /*
- * v1848fx.dll - Windows 10/11 compatibility fix for the games "1848" and "Pro Libertate"
- * (Hussar Games, 2006). 1848: Matrix Games / Battlefront freeware edition v1.3; Pro Libertate v1.2.
+ * v1848fx.dll - Windows 10/11 compatibility fix for the games "1848", "Pro Libertate" and "Hunyadi hadai"
+ * (Hussar Games, 2006-2008). 1848: Matrix Games / Battlefront freeware edition v1.3;
+ * Pro Libertate v1.2, v1.50 and v1.70; Hunyadi hadai v1.00.
  *
  * Loaded by the patched executables (1848_ablakos.exe, Libertate_ablakos.exe) in place of
  * version.dll; the game is recognised by its image size, unknown executables are left alone.
@@ -118,21 +119,44 @@ static void patch_slot(BYTE *base, DWORD rva, void *nw, void **orig)
 }
 
 /* ---- Tamogatott jatekok: a cimek jatekonkent kulonboznek ---- */
+/* Felbontasfuggo konstans a kodban: a 4 bajtos ertek az utasitas elejetol 'off'
+   bajtra van, az utasitas elso bajtja 'op' (ellenorzes). kind: 'W' szelesseg, 'H' magassag. */
+typedef struct { DWORD va; BYTE op, off; char kind; } imm_patch;
+#define IW(va) { va, 0xBA, 1, 'W' }    /* mov edx, imm32        */
+#define IH(va) { va, 0xBA, 1, 'H' }
+#define MH(va) { va, 0xC7, 2, 'H' }    /* mov dword [eax], imm32 */
+
 typedef struct {
     DWORD size_of_image;
     DWORD gsm, swp, cwe, gpa1, gpa2, lsa1, lsa2, lsw;   /* IAT-helyek (RVA) */
-    DWORD view_w1, view_h1, view_w2, view_h2;           /* terkep-nezet konstansok (VA) */
-    DWORD battle_w1, battle_h1, battle_w2, battle_h2;   /* csatater-ablak meret (mov edx, imm) */
     int hu_strings;                                     /* Matrix-kiadas angol maradvanyai */
+    imm_patch imm[20];                                  /* felbontas-konstansok (VA), 0-val zarva */
 } game_cfg;
 
 static const game_cfg games[] = {
-    /* 1848 v1.3 (Matrix Games / Battlefront ingyenes kiadas) */
-    { 0x3DB000, 0x2f268c, 0x2f2574, 0x2f252c, 0x2f21e8, 0x2f2360, 0x2f2250, 0x2f2620, 0x2f261c,
-      0x54318d, 0x5431a8, 0x5431b9, 0x5431d4, 0, 0, 0, 0, 1 },
-    /* Pro Libertate v1.2 (Huszar Games) */
-    { 0x5EE000, 0x41c6b0, 0x41c598, 0x41c554, 0x41c200, 0x41c384, 0x41c26c, 0x41c644, 0x41c640,
-      0x590d0f, 0x590d2a, 0x590d38, 0x590d53, 0x54fbce, 0x54fbdd, 0x54fc1c, 0x54fc2b, 0 },
+    /* 1848 v1.3 (Matrix Games / Battlefront ingyenes kiadas): terkep-nezet */
+    { 0x3DB000, 0x2f268c, 0x2f2574, 0x2f252c, 0x2f21e8, 0x2f2360, 0x2f2250, 0x2f2620, 0x2f261c, 1,
+      { IW(0x54318d), MH(0x5431a8), IW(0x5431b9), MH(0x5431d4) } },
+    /* Pro Libertate v1.2: terkep-nezet + csatater-ablak */
+    { 0x5EE000, 0x41c6b0, 0x41c598, 0x41c554, 0x41c200, 0x41c384, 0x41c26c, 0x41c644, 0x41c640, 0,
+      { IW(0x590d0f), MH(0x590d2a), IW(0x590d38), MH(0x590d53),
+        IW(0x54fbce), IH(0x54fbdd), IW(0x54fc1c), IH(0x54fc2b) } },
+    /* Pro Libertate v1.50: terkep-nezet + csatater-ablak + foablak */
+    { 0x63A000, 0x46169c, 0x461584, 0x461540, 0x4611ec, 0x461370, 0x461258, 0x461630, 0x46162c, 0,
+      { IW(0x5bbf6f), MH(0x5bbf8a), IW(0x5bbf9b), MH(0x5bbfb6),
+        IW(0x5a8002), IH(0x5a8011), IW(0x5a8055), IH(0x5a8064),
+        IW(0x5bb739), IH(0x5bb748), IW(0x5bb786), IH(0x5bb795) } },
+    /* Pro Libertate v1.70 (hivatalos javitocsomag) */
+    { 0x668000, 0x4886b8, 0x4885a0, 0x48855c, 0x488200, 0x48838c, 0x48826c, 0x48864c, 0x488648, 0,
+      { IW(0x5c3ad7), MH(0x5c3af2), IW(0x5c3b03), MH(0x5c3b1e),
+        IW(0x5aed1e), IH(0x5aed2d), IW(0x5aed71), IH(0x5aed80),
+        IW(0x5c32a1), IH(0x5c32b0), IW(0x5c32ee), IH(0x5c32fd) } },
+    /* Hunyadi hadai v1.00: a terkep-nezetet a DXDraw.Display meretebol szamolja,
+       ezert itt a Display-t es az ablakmereteket allitjuk (1024x768, 1280x1024, 1280x800) */
+    { 0x65D000, 0x43f6c0, 0x43f5a8, 0x43f564, 0x43f200, 0x43f388, 0x43f26c, 0x43f654, 0x43f650, 0,
+      { IW(0x5d05bd), IH(0x5d05cc), IW(0x5d0610), IH(0x5d061f), IW(0x5d0663), IH(0x5d0672),
+        IW(0x5e3304), IH(0x5e3313), IW(0x5e3351), IH(0x5e3360), IW(0x5e339e), IH(0x5e33ad),
+        IW(0x5e3880), IH(0x5e389b), IW(0x5e38e5), IH(0x5e3900), IW(0x5e394a), IH(0x5e3965) } },
 };
 static const game_cfg *G;
 
@@ -442,18 +466,10 @@ static void patch_imm_at(BYTE *base, DWORD va, int off, BYTE op, DWORD val)
 
 static void patch_resolution(BYTE *base)
 {
-    int w = o_GetSystemMetrics(SM_CXSCREEN), h = o_GetSystemMetrics(SM_CYSCREEN);
-    patch_imm_at(base, G->view_w1, 1, 0xBA, w);   /* mov edx, 1024  -> w */
-    patch_imm_at(base, G->view_h1, 2, 0xC7, h);   /* mov [eax], 768 -> h */
-    patch_imm_at(base, G->view_w2, 1, 0xBA, w);   /* mov edx, 1280  -> w */
-    patch_imm_at(base, G->view_h2, 2, 0xC7, h);   /* mov [eax], 1024 -> h */
-    if (G->battle_w1) {                            /* taktikai csatater ablaka */
-        patch_imm_at(base, G->battle_w1, 1, 0xBA, w);
-        patch_imm_at(base, G->battle_h1, 1, 0xBA, h);
-        patch_imm_at(base, G->battle_w2, 1, 0xBA, w);
-        patch_imm_at(base, G->battle_h2, 1, 0xBA, h);
-    }
-    dbglog("terkep nezet: %dx%d", w, h);
+    int w = o_GetSystemMetrics(SM_CXSCREEN), h = o_GetSystemMetrics(SM_CYSCREEN), i;
+    for (i = 0; i < 20 && G->imm[i].va; i++)
+        patch_imm_at(base, G->imm[i].va, G->imm[i].off, G->imm[i].op, G->imm[i].kind == 'W' ? w : h);
+    dbglog("terkep nezet: %dx%d (%d konstans)", w, h, i);
 }
 
 /* ---- Nyelv: a Matrix kiadasban nehany jatekszoveg angolul maradt az exe-ben.
