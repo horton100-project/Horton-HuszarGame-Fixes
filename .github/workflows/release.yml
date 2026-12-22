@@ -16,16 +16,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: MinGW telepites
-        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 zip
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 nsis zip
       - name: Build
         run: bash build.sh
       - uses: actions/upload-artifact@v7
         with:
           name: Horton-HuszarGame-Fixes
-          path: Horton-HuszarGame-Fixes.zip
+          path: |
+            Horton-HuszarGame-Fixes.zip
+            Horton-HuszarGame-Fixes-Telepito.exe
+      - name: Kiadasi szoveg (kiadasok/<verzio>.md, ha van)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: cp "kiadasok/$GITHUB_REF_NAME.md" build/kiadas.md || touch build/kiadas.md
       - name: GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: Horton-HuszarGame-Fixes.zip
+          files: |
+            Horton-HuszarGame-Fixes-Telepito.exe
+            Horton-HuszarGame-Fixes.zip
+          body_path: build/kiadas.md
           generate_release_notes: true
