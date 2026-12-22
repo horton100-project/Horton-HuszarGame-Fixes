@@ -4,7 +4,7 @@
 
 Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre osztott stratégiai játékához, hogy újra játszhatók legyenek Windows 10 és Windows 11 alatt:
 
-- **1848** (2006) – az 1848–49-es forradalom és szabadságharc; a Matrix Games / Battlefront ingyenes kiadása, v1.3
+- **1848** (2005, nemzetközi kiadás: 2006) – az 1848–49-es forradalom és szabadságharc; az eredeti magyar kiadás és a Matrix Games / Battlefront ingyenes nemzetközi kiadása, v1.3
 - **Pro Libertate** (2006) – a Rákóczi-szabadságharc (1703–1711) és az amerikai függetlenségi háború; Huszár Games, v1.2, v1.50 és v1.70
 - **Hunyadi hadai** (2008) – Hunyadi János háborúi; Huszár Games, v1.00
 
@@ -23,18 +23,32 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre oszto
 | Kék háttér az egységek körül (16 bites sprite-ok 32 bites felületen) | átlátszó szín (color key) javítása |
 | A magyar módban angolul maradt menüpontok és üzenetek | magyar szövegek, nyelvválasztó indító |
 
+## Támogatott kiadások és letöltésük
+
+Ezekkel a kiadásokkal működik a javítás. Mindegyik játék ingyenes.
+
+| Játék és verzió | Nyelv | Letöltendő fájl | Honnan |
+|---|---|---|---|
+| **1848 v1.3** – eredeti magyar kiadás | magyar | `1848install13.exe` | [a régi sulinet.hu oldal archívuma](https://web.archive.org/web/20070815131229/http://www.48.sulinet.hu/install13/1848install13.exe) |
+| **1848 v1.3** – nemzetközi kiadás (Matrix Games / Battlefront) | angol, a javítással magyar is | `1848.rar`, benne az `1848-Freedownload.exe` | [archive.org](https://archive.org/details/1848_game) |
+| **Pro Libertate v1.2** | magyar | `PLInstall12.exe` | [letoltokozpont.hu](https://letoltokozpont.hu/letoltes_programok_reszletes.php?a=1149&k=23) |
+| **Pro Libertate v1.50** | magyar | `PLInstall150.exe` | [Index Fórum](https://indexforum.hu/Article/showArticle?la=55944833&t=9119130), 648-as hozzászólás |
+| **Pro Libertate v1.70** | magyar | `PL170javito.zip`, az 1.50-re kell rámásolni | [Index Fórum](https://indexforum.hu/Article/showArticle?la=55944833&t=9119130), 648-as hozzászólás |
+| **Hunyadi hadai v1.00** | magyar | `Hunyadi_install_x.0..exe` | [Index Fórum](https://indexforum.hu/Article/showArticle?la=55944833&t=9119130), 649-es hozzászólás |
+
+- **Melyik 1848-at válaszd?** Ha magyarul játszanál, az eredeti magyar kiadás a legegyszerűbb. Ennek a programfájlja nem `1848.exe`, hanem `SzHarc.exe`; a telepítő ezt is felismeri (a 0.4.1-es verziótól).
+- Az Index Fórumon található régebbi, nem hivatalos Windows 10-es javítócsomagokat **ne telepítsd** ezzel együtt: módosíthatják a játék programfájlját, és akkor a telepítő nem tudja javítani.
+- Más kiadásod van? A telepítő figyelmeztet, ha azzal még nem volt kipróbálva a javítás. Ha megírod az [Issues](https://github.com/horton100-project/Horton-HuszarGame-Fixes/issues) oldalon, honnan van meg a játék, az is felkerülhet a listára.
+
 ## Telepítés
 
-1. Telepítsd az eredeti játékot (mind ingyenes):
-   - **1848** – Matrix Games / Battlefront kiadás, v1.3 (`1848-Freedownload.exe`): <https://archive.org/search?query=creator%3A%22Huszar+Games%22>
-   - **Pro Libertate** – v1.2 (`PLInstall12.exe`): <https://letoltokozpont.hu/letoltes_programok_reszletes.php?a=1149&k=23>
-   - **Pro Libertate** – v1.50 (`PLInstall150.exe`) és a hivatalos 1.70-es javítócsomag (`PL170javito.zip`, a 1.50-re kell rámásolni), valamint **Hunyadi hadai** v1.00: az Index Fórum „1848 magyar stratégiai játék” témájában (bulldozerecske hozzászólásai): <https://indexforum.hu/Article/showArticle?la=55944833&t=9119130>
+1. Telepítsd az eredeti játékot a fenti táblázatból.
 2. Töltsd le a **Releases** oldalról a legfrissebb **`Horton-HuszarGame-Fixes-Telepito.exe`**-t, és indítsd el. A telepítő megkeresi a játékokat; ha valamelyiket nem találja, a **Tallózás...** gombbal mutasd meg a mappáját.
-3. Indítsd a játékot az új asztali parancsikonnal (vagy a Start menü „Huszár Games javítás” mappájából). Az 1848 indításkor megkérdezi a nyelvet.
+3. Indítsd a játékot az új asztali parancsikonnal (vagy a Start menü „Huszár Games javítás” mappájából). Az 1848 nemzetközi kiadása indításkor megkérdezi a nyelvet.
 
 > **„A Windows megvédte a számítógépét”** – a telepítő nincs digitálisan aláírva, ezért a Windows SmartScreen figyelmeztethet. Ha innen, a Releases oldalról töltötted le: **További információ → Futtatás mindenképpen**.
 
-A telepítő ellenőrzi, hogy az eredeti exe a várt verzió-e (MD5), az eredetihez nem nyúl, hanem egy javított másolatot készít. Eltávolítás: Windows **Gépház → Alkalmazások** → „Huszár Games játékok – Windows 10/11 javítás”; ez az 1848 eredeti angol szövegeit is visszaállítja.
+A telepítő felismeri, melyik kiadás van a gépen (MD5), az eredetihez nem nyúl, hanem egy javított másolatot készít. Ha a kiadás eltér az eddig kipróbáltaktól, de a javítás alkalmazható rá, figyelmeztetés után az is feltelepíthető. Eltávolítás: Windows **Gépház → Alkalmazások** → „Huszár Games játékok – Windows 10/11 javítás”; ez az 1848 eredeti angol szövegeit is visszaállítja.
 
 ### Telepítés PowerShellből (haladóknak)
 
@@ -44,7 +58,7 @@ A `Horton-HuszarGame-Fixes.zip` kicsomagolása után, a játék mappáját megad
 powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Matrix Games\1848"
 ```
 
-Indítás: `1848_inditas.exe` (1848), `Libertate_ablakos.exe` (Pro Libertate), `Hunyadi_ablakos.exe` (Hunyadi hadai).
+Indítás: `1848_inditas.exe` (1848, nemzetközi kiadás), `1848_ablakos.exe` (1848, eredeti magyar kiadás), `Libertate_ablakos.exe` (Pro Libertate), `Hunyadi_ablakos.exe` (Hunyadi hadai).
 
 ## Magyar fordítás
 
@@ -74,20 +88,21 @@ sudo apt install gcc-mingw-w64-i686 nsis git zip
 
 # 1848, Pro Libertate & Hunyadi hadai – Windows 10/11 fix (English)
 
-Unofficial compatibility fix for **1848**, **Pro Libertate** and **Hunyadi hadai** (Hussar Games, 2006–2008, freeware turn-based strategy games) so they run on Windows 10/11 again. This repository contains **no game files**; it patches your existing installation (1848: Matrix Games / Battlefront freeware edition v1.3; Pro Libertate v1.2, v1.50 or v1.70; Hunyadi hadai v1.00).
+Unofficial compatibility fix for **1848**, **Pro Libertate** and **Hunyadi hadai** (Hussar Games, 2005–2008, freeware turn-based strategy games) so they run on Windows 10/11 again. This repository contains **no game files**; it patches your existing installation (1848 v1.3: Matrix Games / Battlefront freeware edition or the original Hungarian edition; Pro Libertate v1.2, v1.50 or v1.70; Hunyadi hadai v1.00).
 
 Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing map surface creation, multi-monitor window placement, full-screen game window with correct map scrolling, colour-key transparency of 16-bit sprites, Hungarian strings left in English, language selector launcher.
 
 Hungarian translation of the English texts is included (our own work, based on the game's texts); Hussar Games' original Hungarian texts are not published until we receive permission and are taken from your own installation.
 
 Download the original games (all freeware):
-- **1848** – Matrix Games / Battlefront edition, v1.3 (`1848-Freedownload.exe`): <https://archive.org/search?query=creator%3A%22Huszar+Games%22>
+- **1848** – Matrix Games / Battlefront edition, v1.3 (English; `1848.rar` containing `1848-Freedownload.exe`): <https://archive.org/details/1848_game>
+- **1848** – original Hungarian edition, v1.3 (`1848install13.exe`): <https://web.archive.org/web/20070815131229/http://www.48.sulinet.hu/install13/1848install13.exe>
 - **Pro Libertate** – v1.2 (`PLInstall12.exe`): <https://letoltokozpont.hu/letoltes_programok_reszletes.php?a=1149&k=23>
 - **Pro Libertate** v1.50 (`PLInstall150.exe`) with the official 1.70 patch (`PL170javito.zip`, copy it over 1.50), and **Hunyadi hadai** v1.00: posts by bulldozerecske in the Index Fórum topic: <https://indexforum.hu/Article/showArticle?la=55944833&t=9119130>
 
 Install: download **`Horton-HuszarGame-Fixes-Telepito.exe`** from **Releases** and run it; it finds the installed games, creates shortcuts and can be uninstalled from Windows Settings. The installer is not code-signed, so SmartScreen may warn you (**More info → Run anyway**).
 
-Command line alternative: download `Horton-HuszarGame-Fixes.zip`, unpack it, run `telepites.ps1 -JatekMappa "<game folder>"` in PowerShell (the game is detected automatically), then start `1848_inditas.exe` (1848), `Libertate_ablakos.exe` (Pro Libertate) or `Hunyadi_ablakos.exe` (Hunyadi hadai).
+Command line alternative: download `Horton-HuszarGame-Fixes.zip`, unpack it, run `telepites.ps1 -JatekMappa "<game folder>"` in PowerShell (the game is detected automatically), then start `1848_inditas.exe` (1848, international edition), `1848_ablakos.exe` (1848, original Hungarian edition), `Libertate_ablakos.exe` (Pro Libertate) or `Hunyadi_ablakos.exe` (Hunyadi hadai).
 
 Licenses: own code MIT; `d3drm.dll` LGPL-2.1 (Wine). The game itself belongs to its rights holders.
 

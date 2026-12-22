@@ -47,7 +47,7 @@ VIAddVersionKey "ProductVersion"  "${VERZIO}"
 VIAddVersionKey "LegalCopyright"  "(c) 2026 Szilvasi David - MIT License"
 
 ; ---------------------------------------------------------------- valtozok
-; Minden jatekhoz: Mappa, Allapot (0 nincs meg, 1 rendben, 2 mas verzio), Kell (pipa), ablakelemek
+; Minden jatekhoz: Mappa, Allapot (0 nincs meg, 1 rendben, 2 nem javithato, 3 nem tesztelt kiadas), Kell (pipa), ablakelemek
 !macro JatekValtozok N
   Var Mappa${N}
   Var Allapot${N}
@@ -110,17 +110,21 @@ ${Szoveg} a_nincs "nem találom" "not found"
 ${Szoveg} a_nincsitt "ebben a mappában nincs meg" "not in this folder"
 ${Szoveg} a_jo "megvan:" "found:"
 ${Szoveg} a_mas "nem támogatott verzió" "unsupported version"
+${Szoveg} a_ism "megvan, de nem tesztelt kiadás" "found, but untested edition"
 ${Szoveg} asztal "Parancsikon az asztalra" "Create desktop shortcuts"
 ${Szoveg} letoltes "Még nincs meg a játék? Innen letöltheted." "Don't have the game yet? Download it here."
 ${Szoveg} h_semmi "Nincs bejelölve egyetlen játék sem.$\r$\n$\r$\nHa a játék már telepítve van, a „Tallózás...” gombbal mutasd meg a mappáját. Ha még nincs, előbb telepítsd az eredeti játékot." "No game is ticked.$\r$\n$\r$\nIf the game is already installed, use Browse... to select its folder. If not, install the original game first."
 ${Szoveg} h_nincs "ebben a mappában nem található. Válaszd ki a játék mappáját a „Tallózás...” gombbal, vagy vedd ki előle a pipát." "was not found in this folder. Use Browse... to select the game's folder, or untick it."
-${Szoveg} h_mas "megvan, de ez a verzió nem támogatott. A támogatott verziók: 1848 v1.3, Pro Libertate v1.2 / v1.50 / v1.70, Hunyadi hadai v1.00.$\r$\n$\r$\nVedd ki előle a pipát, vagy telepíts egy támogatott verziót." "was found, but this version is not supported. Supported versions: 1848 v1.3, Pro Libertate v1.2 / v1.50 / v1.70, Hunyadi hadai v1.00.$\r$\n$\r$\nUntick it, or install a supported version."
+${Szoveg} h_mas "megvan, de ezt a programfájlt nem tudom javítani. Lehet, hogy egy korábbi javítócsomag már módosította, vagy ismeretlen verzió.$\r$\n$\r$\nTámogatott verziók: 1848 v1.3 (magyar és Matrix Games), Pro Libertate v1.2 / v1.50 / v1.70, Hunyadi hadai v1.00.$\r$\n$\r$\nTelepítsd újra az eredeti játékot, vagy vedd ki előle a pipát." "was found, but its program file cannot be fixed. It may have been modified by an earlier patch, or it is an unknown version.$\r$\n$\r$\nSupported versions: 1848 v1.3 (Hungarian and Matrix Games), Pro Libertate v1.2 / v1.50 / v1.70, Hunyadi hadai v1.00.$\r$\n$\r$\nReinstall the original game, or untick it."
+${Szoveg} h_ism \
+  "ezzel a kiadással még nem próbáltam a javítást.$\r$\n$\r$\nA gépeden lévő játék eltér az eddig kipróbált változatoktól. Ettől még működhet, ezért ha szeretnéd, feltelepítheted. Az eredeti játékod nem változik, a javítás bármikor eltávolítható.$\r$\n$\r$\nHa hibát találsz, kérlek, jelezd, mit tapasztaltál, és honnan van meg a játék, hogy ehhez a kiadáshoz is hozzá tudjam igazítani.$\r$\n$\r$\nTelepítsem így is?" \
+  "I have not tested the fix with this edition yet.$\r$\n$\r$\nThe game on your computer differs from the editions tested so far. It may still work, so you can install the fix if you like. Your original game is left untouched and the fix can be removed at any time.$\r$\n$\r$\nIf you find a problem, please tell me what happened and where you got the game, so I can adapt the fix to this edition too.$\r$\n$\r$\nInstall anyway?"
 ${Szoveg} h_olvas "Nem tudom beolvasni a játék programfájlját:" "Cannot read the game's program file:"
 ${Szoveg} h_iras "Nem tudom elkészíteni a javított programot. Ha fut a játék, lépj ki belőle, és próbáld újra.$\r$\n$\r$\nMappa:" "Cannot write the fixed program. If the game is running, close it and try again.$\r$\n$\r$\nFolder:"
 ${Szoveg} h_megszakadt "A telepítés megszakadt." "Installation aborted."
 ${Szoveg} m_javitas "Javítás:" "Fixing:"
 ${Szoveg} kesz_cim "Kész, indulhat a játék!" "Done, enjoy the game!"
-${Szoveg} kesz_szoveg "A javítás elkészült.$\r$\n$\r$\nA játékot mostantól az asztali parancsikonnal vagy a Start menü „Huszár Games javítás” mappájából indítsd, ne a régi ikonnal.$\r$\n$\r$\nAz 1848 indításkor megkérdezi, hogy magyarul vagy angolul szeretnél játszani." "The fix has been installed.$\r$\n$\r$\nFrom now on, start the game with the new desktop shortcut or from the “Huszár Games javítás” folder in the Start menu, not with the old icon.$\r$\n$\r$\n1848 asks whether you want to play in Hungarian or English."
+${Szoveg} kesz_szoveg "A javítás elkészült.$\r$\n$\r$\nA játékot mostantól az asztali parancsikonnal vagy a Start menü „Huszár Games javítás” mappájából indítsd, ne a régi ikonnal.$\r$\n$\r$\nAz 1848 nemzetközi kiadása indításkor megkérdezi, hogy magyarul vagy angolul szeretnél játszani." "The fix has been installed.$\r$\n$\r$\nFrom now on, start the game with the new desktop shortcut or from the “Huszár Games javítás” folder in the Start menu, not with the old icon.$\r$\n$\r$\nThe international edition of 1848 asks whether you want to play in Hungarian or English."
 ${Szoveg} kesz_link "A javítás honlapja" "Project page"
 ${Szoveg} ablakos "(Windows 11 javítás)" "(Windows 11 fix)"
 ${Szoveg} u_fut "Fut a játék. Lépj ki belőle, és próbáld újra." "The game is running. Close it and try again."
@@ -128,16 +132,10 @@ ${Szoveg} u_nyelv "Az eredeti angol szövegeket nem sikerült visszaállítani. 
 
 ; ---------------------------------------------------------------- telepito: segedek
 
-; EXE<N>: eredeti program, KI<N>: javitott masolat, IND<N>: amit a parancsikon indit
-!define EXE0 "1848.exe"
-!define EXE1 "Libertate.exe"
-!define EXE2 "Hunyadi.exe"
+; KI<N>: javitott masolat (alapesetben ezt inditja a parancsikon)
 !define KI0  "1848_ablakos.exe"
 !define KI1  "Libertate_ablakos.exe"
 !define KI2  "Hunyadi_ablakos.exe"
-!define IND0 "1848_inditas.exe"
-!define IND1 "Libertate_ablakos.exe"
-!define IND2 "Hunyadi_ablakos.exe"
 !define JNEV0 "1848"
 !define JNEV1 "Pro Libertate"
 !define JNEV2 "Hunyadi hadai"
@@ -157,10 +155,14 @@ ${Szoveg} u_nyelv "Az eredeti angol szövegeket nem sikerült visszaállítani. 
     !insertmacro Ellenorzes ${N}
   ${EndIf}
   ${If} $Allapot${N} <> 1
+  ${AndIf} $Allapot${N} <> 3
     StrCpy $Mappa${N} $R${N}
     !insertmacro Ellenorzes ${N}
   ${EndIf}
   ${If} $Allapot${N} = 1
+    StrCpy $Kell${N} ${BST_CHECKED}
+  ${ElseIf} $Allapot${N} = 3
+  ${AndIfNot} ${Silent}                     ; csendes modban nincs kit megkerdezni
     StrCpy $Kell${N} ${BST_CHECKED}
   ${Else}
     StrCpy $Kell${N} ${BST_UNCHECKED}
@@ -210,6 +212,9 @@ FunctionEnd
   ${If} $Allapot${N} = 1
     ${NSD_SetText} $hAllapot${N} "$(a_jo) $R9"
     SetCtlColors $hAllapot${N} 0x1B7A34 transparent
+  ${ElseIf} $Allapot${N} = 3
+    ${NSD_SetText} $hAllapot${N} "$(a_ism)"
+    SetCtlColors $hAllapot${N} 0x9A5B00 transparent
   ${ElseIf} $Allapot${N} = 2
     ${NSD_SetText} $hAllapot${N} "$(a_mas)"
     SetCtlColors $hAllapot${N} 0xB3261E transparent
@@ -230,6 +235,7 @@ FunctionEnd
     ${NSD_GetText} $hMappa${N} $Mappa${N}
     !insertmacro AllapotKiir ${N}
     ${If} $Allapot${N} = 1
+    ${OrIf} $Allapot${N} = 3
       ${NSD_Check} $hPipa${N}
     ${Else}
       ${NSD_Uncheck} $hPipa${N}
@@ -269,13 +275,13 @@ FunctionEnd
 
 Function LetoltesKatt
   Pop $0
-  ExecShell open "${WEB}#telepítés"
+  ExecShell open "${WEB}#támogatott-kiadások-és-letöltésük"
 FunctionEnd
 
 Function JatekokOldal
   !insertmacro MUI_HEADER_TEXT "$(j_cim)" "$(j_alcim)"
   ${If} $Kerestunk != 1
-    Banner::show /NOUNLOAD "$(kereses)"
+    Banner::show /NOUNLOAD /set 76 "$(kereses)" " "
     Call Kereses
     Banner::destroy
   ${EndIf}
@@ -303,6 +309,9 @@ FunctionEnd
   ${If} $Kell${N} = ${BST_CHECKED}
     ${If} $Allapot${N} = 2
       MessageBox MB_OK|MB_ICONEXCLAMATION "${JNEV${N}}: $(h_mas)"
+      Abort
+    ${ElseIf} $Allapot${N} = 3
+      MessageBox MB_YESNO|MB_ICONEXCLAMATION "${JNEV${N}}: $(h_ism)" IDYES +2
       Abort
     ${ElseIf} $Allapot${N} <> 1
       MessageBox MB_OK|MB_ICONEXCLAMATION "${JNEV${N}}: $(h_nincs)"
@@ -345,14 +354,22 @@ FunctionEnd
         MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(h_iras) $Mappa${N}" /SD IDCANCEL IDRETRY +2
         Abort "$(h_megszakadt)"
       ${Else}
-        MessageBox MB_OK|MB_ICONSTOP "$(h_olvas)$\r$\n$Mappa${N}\${EXE${N}} ($1)" /SD IDOK
+        MessageBox MB_OK|MB_ICONSTOP "$(h_olvas)$\r$\n$Mappa${N} ($1)" /SD IDOK
         Abort "$(h_megszakadt)"
       ${EndIf}
     ${Loop}
     SetOutPath "$Mappa${N}"
     File "${DIST}/v1848fx.dll"
     File "${DIST}/d3drm.dll"
+    StrCpy $R8 "${KI${N}}"
+    StrCpy $R0 $Mappa${N}
+    System::Call '$PLUGINSDIR\javito.dll::EredetiExe(i ${N}, w R0, w .R7) i .r1'   ; az ikon forrasa
     !if ${N} == 0
+      ; magyaritas es nyelvvalaszto indito csak a nemzetkozi (Matrix Games) kiadashoz kell
+      StrCpy $R0 $Mappa0
+      System::Call '$PLUGINSDIR\javito.dll::Nemzetkozi(w R0) i .r1'
+      ${If} $1 = 1
+      StrCpy $R8 "1848_inditas.exe"
       File "${DIST}/1848_inditas.exe"
       SetOutPath "$Mappa0\Nyelv\hu\Data"
       File "${DIST}/nyelv/hu/Data/*.*"
@@ -369,13 +386,14 @@ FunctionEnd
         nsExec::Exec '"$SYSDIR\icacls.exe" "$Mappa0\locale" /grant *S-1-5-32-545:(OI)(CI)M /T /C /Q'
         Pop $1
       ${EndIf}
+      ${EndIf}
     !endif
     ; a parancsikon munkamappaja a SetOutPath szerinti mappa
     SetOutPath "$Mappa${N}"
     CreateDirectory "${MENU}"
-    CreateShortcut "${MENU}\${JNEV${N}}.lnk" "$Mappa${N}\${IND${N}}" "" "$Mappa${N}\${EXE${N}}" 0
+    CreateShortcut "${MENU}\${JNEV${N}}.lnk" "$Mappa${N}\$R8" "" "$R7" 0
     ${If} $AsztalKell = ${BST_CHECKED}
-      CreateShortcut "$DESKTOP\${JNEV${N}} $(ablakos).lnk" "$Mappa${N}\${IND${N}}" "" "$Mappa${N}\${EXE${N}}" 0
+      CreateShortcut "$DESKTOP\${JNEV${N}} $(ablakos).lnk" "$Mappa${N}\$R8" "" "$R7" 0
       WriteRegStr HKLM "${REG}" "Asztal${N}" "$DESKTOP\${JNEV${N}} $(ablakos).lnk"
     ${EndIf}
     WriteRegStr HKLM "${REG}" "Mappa${N}" "$Mappa${N}"

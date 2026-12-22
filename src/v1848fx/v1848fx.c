@@ -1,10 +1,12 @@
 /*
  * v1848fx.dll - Windows 10/11 compatibility fix for the games "1848", "Pro Libertate" and "Hunyadi hadai"
- * (Hussar Games, 2006-2008). 1848: Matrix Games / Battlefront freeware edition v1.3;
+ * (Hussar Games, 2005-2008). 1848: Matrix Games / Battlefront freeware edition v1.3 and the original
+ * Hungarian edition v1.3;
  * Pro Libertate v1.2, v1.50 and v1.70; Hunyadi hadai v1.00.
  *
  * Loaded by the patched executables (1848_ablakos.exe, Libertate_ablakos.exe) in place of
- * version.dll; the game is recognised by its image size, unknown executables are left alone.
+ * version.dll; the game is recognised by its image size; for unknown editions the needed
+ * addresses are looked up at run time.
  *  - forwards the version.dll API to the system DLL
  *  - shows only the primary monitor to the game (multi-monitor fix)
  *  - stretches the game window to the full primary monitor and adjusts the
@@ -112,6 +114,7 @@ static void patch_slot(BYTE *base, DWORD rva, void *nw, void **orig)
 {
     void **slot = (void **)(base + rva);
     DWORD old;
+    if (!rva) return;
     if (!VirtualProtect(slot, sizeof(void *), PAGE_READWRITE, &old)) return;
     *orig = *slot;
     *slot = nw;
@@ -137,6 +140,9 @@ static const game_cfg games[] = {
     /* 1848 v1.3 (Matrix Games / Battlefront ingyenes kiadas): terkep-nezet */
     { 0x3DB000, 0x2f268c, 0x2f2574, 0x2f252c, 0x2f21e8, 0x2f2360, 0x2f2250, 0x2f2620, 0x2f261c, 1,
       { IW(0x54318d), MH(0x5431a8), IW(0x5431b9), MH(0x5431d4) } },
+    /* 1848 v1.3 (eredeti magyar kiadas, 1848install13.exe): terkep-nezet */
+    { 0x3C3000, 0x2ca68c, 0x2ca574, 0x2ca52c, 0x2ca1e8, 0x2ca360, 0x2ca250, 0x2ca620, 0x2ca61c, 0,
+      { IW(0x51dbd4), MH(0x51dbea), IW(0x51dbf8), MH(0x51dc0e) } },
     /* Pro Libertate v1.2: terkep-nezet + csatater-ablak */
     { 0x5EE000, 0x41c6b0, 0x41c598, 0x41c554, 0x41c200, 0x41c384, 0x41c26c, 0x41c644, 0x41c640, 0,
       { IW(0x590d0f), MH(0x590d2a), IW(0x590d38), MH(0x590d53),
@@ -549,6 +555,72 @@ static int WINAPI h_LoadStringW(HINSTANCE h, UINT id, LPWSTR buf, int n)
 }
 
 
+/* ---- Ismeretlen kiadas: a cimeket futas kozben keressuk meg ---- */
+
+/* A terkep-nezet felbontas-konstansai. Minden ismert 1848- es Pro Libertate-kiadasban ez a minta:
+   mov edx,1024 / sub edx,[eax+48h] ... mov dword [reg],768 ... mov edx,1280 / sub ... / mov dword [reg],1024 */
+static int find_view(const BYTE *c, DWORD n, DWORD va, imm_patch *out)
+{
+    static const DWORD w[2] = { 1024, 1280 }, h[2] = { 768, 1024 };
+    DWORD i, p, k;
+    int g, found = 0;
+    for (i = 0; i + 0x80 < n; i++) {
+        imm_patch t[4];
+        p = i;
+        for (g = 0; g < 2; g++) {
+            for (k = 0; k < (g ? 0x20u : 1u); k++)
+                if (c[p+k] == 0xBA && *(const DWORD *)(c+p+k+1) == w[g] && !memcmp(c+p+k+5, "\x2B\x50\x48", 3)) break;
+            if (k == (g ? 0x20u : 1u)) break;
+            p += k;
+            t[2*g] = (imm_patch){ va + p, 0xBA, 1, 'W' };
+            for (k = 8; k < 0x28; k++)
+                if (c[p+k] == 0xC7 && c[p+k+1] < 8 && *(const DWORD *)(c+p+k+2) == h[g]) break;
+            if (k == 0x28) break;
+            p += k;
+            t[2*g+1] = (imm_patch){ va + p, 0xC7, 2, 'H' };
+            p += 6;
+        }
+        if (g < 2) continue;
+        if (++found == 1) memcpy(out, t, sizeof t);
+    }
+    if (found != 1) out[0].va = 0;               /* nem egyertelmu: marad az eredeti nezet */
+    return found == 1;
+}
+
+static BOOL detect_unknown(BYTE *base, IMAGE_NT_HEADERS *nt)
+{
+    static game_cfg u;
+    IMAGE_DATA_DIRECTORY *dir = &nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    IMAGE_IMPORT_DESCRIPTOR *d = (IMAGE_IMPORT_DESCRIPTOR *)(base + dir->VirtualAddress);
+    IMAGE_SECTION_HEADER *s = IMAGE_FIRST_SECTION(nt);
+    HMODULE us = GetModuleHandleA("user32.dll"), kr = GetModuleHandleA("kernel32.dll");
+    struct { void *fn; DWORD *a, *b; } f[] = {
+        { (void *)GetProcAddress(us, "GetSystemMetrics"), &u.gsm, NULL },
+        { (void *)GetProcAddress(us, "SetWindowPos"),     &u.swp, NULL },
+        { (void *)GetProcAddress(us, "CreateWindowExA"),  &u.cwe, NULL },
+        { (void *)GetProcAddress(kr, "GetProcAddress"),   &u.gpa1, &u.gpa2 },
+    };
+    int i;
+    if (!dir->VirtualAddress) return FALSE;
+    for (; d->Name; d++) {
+        const char *nm = (const char *)(base + d->Name);
+        void **t = (void **)(base + d->FirstThunk);
+        if (lstrcmpiA(nm, "user32.dll") && lstrcmpiA(nm, "kernel32.dll")) continue;
+        for (; *t; t++)
+            for (i = 0; i < 4; i++)
+                if (f[i].fn && *t == f[i].fn) {
+                    if (!*f[i].a) *f[i].a = (DWORD)((BYTE *)t - base);
+                    else if (f[i].b && !*f[i].b) *f[i].b = (DWORD)((BYTE *)t - base);
+                }
+    }
+    if (!u.gsm || !u.swp || !u.cwe || !u.gpa1) return FALSE;
+    if (nt->OptionalHeader.ImageBase == 0x400000)          /* az elso szakasz a kod */
+        find_view(base + s->VirtualAddress, s->Misc.VirtualSize, 0x400000 + s->VirtualAddress, u.imm);
+    u.size_of_image = nt->OptionalHeader.SizeOfImage;
+    G = &u;
+    return TRUE;
+}
+
 static void patch_iat(void)
 {
     BYTE *base = (BYTE *)GetModuleHandleA(NULL);
@@ -558,7 +630,7 @@ static void patch_iat(void)
     void *dummy;
     for (i = 0; i < (int)(sizeof games / sizeof games[0]); i++)
         if (nt->OptionalHeader.SizeOfImage == games[i].size_of_image) G = &games[i];
-    if (!G) return;                              /* ismeretlen exe: nem nyulunk semmihez */
+    if (!G && !detect_unknown(base, nt)) return;
     if (*(DWORD_PTR *)(base + G->gsm) == 0) { G = NULL; return; }
     patch_slot(base, G->gsm, (void *)h_GetSystemMetrics, (void **)&o_GetSystemMetrics);
     patch_resolution(base);

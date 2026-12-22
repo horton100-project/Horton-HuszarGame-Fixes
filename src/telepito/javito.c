@@ -12,11 +12,16 @@
 #define PUFFER 1024          /* az NSIS szovegpufferenek merete */
 
 /* Ellenoriz() eredmenye */
-enum { NINCS_ITT = 0, RENDBEN = 1, MAS_VERZIO = 2 };
+enum { NINCS_ITT = 0, RENDBEN = 1, MAS_VERZIO = 2, NEM_TESZTELT = 3 };
+/* NEM_TESZTELT: ismeretlen kiadas, de minden atirando resz egyertelmuen megtalalhato benne */
 /* Javit() eredmenye */
 enum { J_OK = 0, J_OLVASAS = 1, J_VERZIO = 2, J_TARTALOM = 3, J_IRAS = 4 };
 
-static const wchar_t *const g_exe[JATEKOK] = { L"1848.exe", L"Libertate.exe", L"Hunyadi.exe" };
+/* Az eredeti programfajl lehetseges nevei. Az 1848 eredeti magyar kiadasaban SzHarc.exe a neve. */
+#define NEVEK 2
+static const wchar_t *const g_exe[JATEKOK][NEVEK] = {
+    { L"1848.exe", L"SzHarc.exe" }, { L"Libertate.exe", NULL }, { L"Hunyadi.exe", NULL }
+};
 static const wchar_t *const g_ki[JATEKOK]  = { L"1848_ablakos.exe", L"Libertate_ablakos.exe", L"Hunyadi_ablakos.exe" };
 
 typedef struct {
@@ -27,14 +32,15 @@ typedef struct {
 } VERZIO;
 
 static const VERZIO g_verziok[] = {
-    { 0, "76D53CBD937EEB57DA6609132FE3E312", L"1848 v1.3",           0x15DD29, { 0x1BD42D, 0 },        { 0x1BD48A, 0 } },
+    { 0, "76D53CBD937EEB57DA6609132FE3E312", L"1848 v1.3 (Matrix Games)", 0x15DD29, { 0x1BD42D, 0 },   { 0x1BD48A, 0 } },
+    { 0, "227EE3B760F27E5DBF200DCF65692494", L"1848 v1.3 (magyar)",  0x135D29, { 0x1922E4, 0 },        { 0x192341, 0 } },
     { 1, "AEE4EEDB0E08E8B31C4B34C264DECB67", L"Pro Libertate v1.2",  0x1A9FD5, { 0x249C53, 0x1D150B }, { 0x249CB0, 0 } },
     { 1, "8C8BCA6398DEE6319474FD529251F819", L"Pro Libertate v1.50", 0x1D8FBD, { 0x204BB2, 0x2785BA }, { 0x204C0F, 0x278617 } },
     { 1, "FAD794C867421B6D3806BE3578B47EB5", L"Pro Libertate v1.70", 0x1E2601, { 0x20E9AA, 0x285F3E }, { 0x20EA07, 0x285F9B } },
     { 2, "F3CB29275509BC99814985F8A2A23D14", L"Hunyadi hadai v1.00", 0x2067E9, { 0x236330, 0x2D08F8 }, { 0x23638D, 0x2D0955 } },
 };
 #define VERZIOK (sizeof g_verziok / sizeof g_verziok[0])
-#define PL12 1                   /* a Pro Libertate v1.2 sorszama a tablaban */
+#define PL12 2                   /* a Pro Libertate v1.2 sorszama a tablaban */
 
 /* ------------------------------------------------------------------ segedek */
 
@@ -114,10 +120,74 @@ static const VERZIO *felismer(int jatek, const BYTE *b, DWORD n)
     return NULL;
 }
 
+/* ------------------------------------------------------------------ ismeretlen kiadas
+
+   Ugyanazokat a javitasokat keresi meg tartalom alapjan, amelyeket az ismert verzioknal a
+   tablazat ad meg: a version.dll importjat es a TDXDraw komponensek Options beallitasait
+   (Delphi urlap: 07 "Options" 0B, majd hossz + nev elemek, a vegen 0). */
+
+static BOOL csere(BYTE *b, DWORD n, DWORD hely, const void *regi, const void *uj, DWORD hossz);
+
+static BOOL egyezik(const BYTE *b, DWORD n, DWORD i, const char *s, DWORD h)
+{
+    return i + h <= n && !memcmp(b + i, s, h);
+}
+
+static BOOL altalanos_javitas(BYTE *b, DWORD n)
+{
+    DWORD i, j, pe, ver = 0, verdb = 0, urlap = 0;
+    if (n < 0x400 || b[0] != 'M' || b[1] != 'Z') return FALSE;
+    pe = *(DWORD *)(b + 0x3C);
+    if (pe > n - 0x100 || memcmp(b + pe, "PE\0\0\x4C\x01", 6)) return FALSE;      /* 32 bites exe */
+    for (i = 0; i + 13 <= n; i++) {
+        if (egyezik(b, n, i, "\0version.dll", 13)) { ver = i + 2; verdb++; }
+        if (egyezik(b, n, i, "\7Options\x0B", 9)) {
+            DWORD fs = 0, sd = 0, rm = 0;
+            for (j = i + 9; j < n && b[j]; j += b[j] + 1) {
+                if (egyezik(b, n, j, "\x0C" "doFullScreen", 13)) fs = j + 3;
+                if (egyezik(b, n, j, "\x0E" "doSelectDriver", 15)) sd = j + 3;
+                if (egyezik(b, n, j, "\x0E" "doRetainedMode", 15)) rm = j + 3;
+            }
+            if (!fs) continue;
+            csere(b, n, fs, "FullScreen", "WaitVBlank", 10);
+            if (rm) {
+                csere(b, n, rm, "RetainedMode", "SystemMemory", 12);
+                if (sd) csere(b, n, sd, "SelectDriver", "DirectX7Mode", 12);
+            } else if (sd) {
+                csere(b, n, sd, "SelectDriver", "SystemMemory", 12);
+            } else {
+                return FALSE;
+            }
+            urlap++;
+        }
+    }
+    if (verdb != 1 || urlap == 0) return FALSE;
+    csere(b, n, ver, "ersion", "1848fx", 6);
+    b[pe + 0x16] |= 0x20;                                                        /* 4 GB cimter (LAA) */
+    return TRUE;
+}
+
 static BOOL fajl_letezik(const wchar_t *fajl)
 {
     DWORD a = GetFileAttributesW(fajl);
     return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+/* Az eredeti programfajl teljes utvonala a mappaban; FALSE, ha egyik nev sincs meg. */
+static BOOL eredeti_exe(wchar_t *ki, int jatek, const wchar_t *mappa)
+{
+    int i;
+    for (i = 0; i < NEVEK && g_exe[jatek][i]; i++)
+        if (utvonal(ki, mappa, g_exe[jatek][i]) && fajl_letezik(ki)) return TRUE;
+    return FALSE;
+}
+
+static BOOL eredeti_nev(int jatek, const wchar_t *nev)
+{
+    int i;
+    for (i = 0; i < NEVEK && g_exe[jatek][i]; i++)
+        if (!lstrcmpiW(nev, g_exe[jatek][i])) return TRUE;
+    return FALSE;
 }
 
 /* ------------------------------------------------------------------ felismeres */
@@ -131,12 +201,16 @@ int WINAPI Ellenoriz(int jatek, const wchar_t *mappa, wchar_t *nev)
     DWORD n;
     nev[0] = 0;
     if (jatek < 0 || jatek >= JATEKOK) return NINCS_ITT;
-    if (!utvonal(f, mappa, g_exe[jatek]) || !fajl_letezik(f)) return NINCS_ITT;
+    if (!eredeti_exe(f, jatek, mappa)) return NINCS_ITT;
     b = beolvas(f, &n);
     if (!b) return MAS_VERZIO;
     v = felismer(jatek, b, n);
+    if (!v) {
+        BOOL javithato = altalanos_javitas(b, n);        /* csak a memoriaban */
+        HeapFree(GetProcessHeap(), 0, b);
+        return javithato ? NEM_TESZTELT : MAS_VERZIO;
+    }
     HeapFree(GetProcessHeap(), 0, b);
-    if (!v) return MAS_VERZIO;
     lstrcpyW(nev, v->nev);
     return RENDBEN;
 }
@@ -169,7 +243,12 @@ static BOOL kihagyando(const wchar_t *nev)
     return FALSE;
 }
 
-/* Szelessegi bejaras: a "talalt" tomb kitoltese. Tamogatott verzio felulirja a nem tamogatottat. */
+static int rang(int allapot)
+{
+    return allapot == RENDBEN ? 3 : allapot == NEM_TESZTELT ? 2 : allapot == MAS_VERZIO ? 1 : 0;
+}
+
+/* Szelessegi bejaras: a "talalt" tomb kitoltese. Ha tobb peldany van, a tamogatott az elso. */
 static void bejar(wchar_t talalt[JATEKOK][MAX_PATH], int max_melyseg, DWORD ido_ms, int csak)
 {
     int allapot[JATEKOK] = { 0 };
@@ -194,9 +273,9 @@ static void bejar(wchar_t talalt[JATEKOK][MAX_PATH], int max_melyseg, DWORD ido_
                         for (i = 0; i < JATEKOK; i++) {
                             int a;
                             if ((csak >= 0 && csak != i) || allapot[i] == RENDBEN) continue;
-                            if (lstrcmpiW(fd.cFileName, g_exe[i])) continue;
+                            if (!eredeti_nev(i, fd.cFileName)) continue;
                             a = Ellenoriz(i, e->ut, nev);
-                            if (a > NINCS_ITT && (allapot[i] == NINCS_ITT || a == RENDBEN)) {
+                            if (rang(a) > rang(allapot[i])) {
                                 allapot[i] = a;
                                 lstrcpyW(talalt[i], e->ut);
                             }
@@ -265,13 +344,13 @@ int WINAPI Javit(int jatek, const wchar_t *mappa)
     DWORD n;
     BOOL ok;
     int i, eredmeny;
-    if (jatek < 0 || jatek >= JATEKOK || !utvonal(be, mappa, g_exe[jatek]) || !utvonal(ki, mappa, g_ki[jatek]))
+    if (jatek < 0 || jatek >= JATEKOK || !eredeti_exe(be, jatek, mappa) || !utvonal(ki, mappa, g_ki[jatek]))
         return J_OLVASAS;
     b = beolvas(be, &n);
     if (!b) return J_OLVASAS;
     v = felismer(jatek, b, n);
     if (!v) {
-        eredmeny = J_VERZIO;
+        eredmeny = !altalanos_javitas(b, n) ? J_VERZIO : kiir(ki, b, n) ? J_OK : J_IRAS;
     } else {
         ok = csere(b, n, 0x116, "\x8E", "\xAE", 1);                          /* 4 GB cimter (LAA) */
         ok = ok && csere(b, n, v->ver, "ersion", "1848fx", 6);               /* version.dll -> v1848fx.dll */
@@ -287,6 +366,30 @@ int WINAPI Javit(int jatek, const wchar_t *mappa)
     }
     HeapFree(GetProcessHeap(), 0, b);
     return eredmeny;
+}
+
+/* Az eredeti programfajl teljes utvonala (a parancsikon ikonjahoz); ki: legalabb PUFFER karakter. */
+int WINAPI EredetiExe(int jatek, const wchar_t *mappa, wchar_t *ki)
+{
+    ki[0] = 0;
+    return jatek >= 0 && jatek < JATEKOK && eredeti_exe(ki, jatek, mappa);
+}
+
+/* 1, ha a mappaban az 1848 nemzetkozi (Matrix Games) kiadasa van: csak ehhez kell magyaritas
+   es nyelvvalaszto indito. Az eredeti, sulinetes kiadas eleve magyar nyelvu. */
+int WINAPI Nemzetkozi(const wchar_t *mappa)
+{
+    static const char jel[] = "Data\\tutorial2.txt";      /* a magyar kiadasban: Data\tutorial.txt */
+    wchar_t f[MAX_PATH];
+    BYTE *b;
+    DWORD n, i;
+    int van = 0;
+    if (!eredeti_exe(f, 0, mappa)) return 0;
+    b = beolvas(f, &n);
+    if (!b) return 0;
+    for (i = 0; !van && i + sizeof jel <= n; i++) van = !memcmp(b + i, jel, sizeof jel);
+    HeapFree(GetProcessHeap(), 0, b);
+    return van;
 }
 
 /* 210.txt: a Huszar Games eredeti magyar bevezetoje (Data\220.txt), a felhasznalo SAJAT

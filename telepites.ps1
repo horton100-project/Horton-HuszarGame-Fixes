@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\...\Hunyadi_hadai"
 #
 # A telepito NEM tartalmaz semmit az eredeti jatekokbol. A mar telepitett, eredeti exe-bol
-# (1848 v1.3 Matrix/Battlefront kiadas; Pro Libertate v1.2, v1.50 vagy v1.70; Hunyadi hadai v1.00)
+# (1848 v1.3 Matrix/Battlefront es eredeti magyar kiadas; Pro Libertate v1.2, v1.50 vagy v1.70; Hunyadi hadai v1.00)
 # keszit egy javitott masolatot (1848_ablakos.exe / Libertate_ablakos.exe / Hunyadi_ablakos.exe),
 # az eredetihez nem nyul.
 param(
@@ -25,6 +25,7 @@ function Patch([int]$offset, [byte[]]$old, [byte[]]$new) {
 }
 
 $exe1848 = Join-Path $JatekMappa '1848.exe'
+if (-not (Test-Path $exe1848)) { $exe1848 = Join-Path $JatekMappa 'SzHarc.exe' }   # eredeti magyar kiadas
 $exeLib  = Join-Path $JatekMappa 'Libertate.exe'
 $exeHun  = Join-Path $JatekMappa 'Hunyadi.exe'
 if (Test-Path $exe1848) {
@@ -34,14 +35,15 @@ if (Test-Path $exe1848) {
 } elseif (Test-Path $exeHun) {
     $jatek = 'Hunyadi'; $exe = $exeHun; $out = Join-Path $JatekMappa 'Hunyadi_ablakos.exe'
 } else {
-    Say "Nem talalom az 1848.exe-t, a Libertate.exe-t vagy a Hunyadi.exe-t itt: $JatekMappa" "No 1848.exe, Libertate.exe or Hunyadi.exe found in $JatekMappa"
+    Say "Nem talalom az 1848.exe-t (SzHarc.exe-t), a Libertate.exe-t vagy a Hunyadi.exe-t itt: $JatekMappa" "No 1848.exe (SzHarc.exe), Libertate.exe or Hunyadi.exe found in $JatekMappa"
     Say "Add meg a jatek mappajat: -JatekMappa ""C:\...""" "Pass the game folder with -JatekMappa"
     exit 1
 }
 
 # Tamogatott verziok (MD5) -> javitasok: version.dll helye, majd a DFM-ek FullScreen/SelectDriver helyei
 $verziok = @{
-    '76D53CBD937EEB57DA6609132FE3E312' = @{ Nev = '1848 v1.3';           Ver = 0x15DD29; FS = @(0x1BD42D);           SD = @(0x1BD48A) }
+    '76D53CBD937EEB57DA6609132FE3E312' = @{ Nev = '1848 v1.3 (Matrix Games)'; Ver = 0x15DD29; FS = @(0x1BD42D);      SD = @(0x1BD48A) }
+    '227EE3B760F27E5DBF200DCF65692494' = @{ Nev = '1848 v1.3 (magyar)';  Ver = 0x135D29; FS = @(0x1922E4);           SD = @(0x192341); Magyar = $true }
     'AEE4EEDB0E08E8B31C4B34C264DECB67' = @{ Nev = 'Pro Libertate v1.2';  Ver = 0x1A9FD5; FS = @(0x249C53, 0x1D150B); SD = @(0x249CB0) }
     '8C8BCA6398DEE6319474FD529251F819' = @{ Nev = 'Pro Libertate v1.50'; Ver = 0x1D8FBD; FS = @(0x204BB2, 0x2785BA); SD = @(0x204C0F, 0x278617) }
     'FAD794C867421B6D3806BE3578B47EB5' = @{ Nev = 'Pro Libertate v1.70'; Ver = 0x1E2601; FS = @(0x20E9AA, 0x285F3E); SD = @(0x20EA07, 0x285F9B) }
@@ -71,7 +73,9 @@ Say "Elkeszult: $out" "Created: $out"
 
 # --- DLL-ek es indito / DLLs and launcher ---
 $fajlok = @('v1848fx.dll', 'd3drm.dll')
-if ($jatek -eq '1848') { $fajlok += '1848_inditas.exe' }
+# az eredeti magyar kiadashoz nem kell magyaritas es nyelvvalaszto indito
+$nemzetkozi = ($jatek -eq '1848') -and -not $v.Magyar
+if ($nemzetkozi) { $fajlok += '1848_inditas.exe' }
 foreach ($f in $fajlok) {
     Copy-Item -Force (Join-Path $here $f) (Join-Path $JatekMappa $f)
     Say "Bemasolva: $f" "Copied: $f"
@@ -79,7 +83,7 @@ foreach ($f in $fajlok) {
 
 # --- magyar forditas / Hungarian translation ---
 $huSrc = Join-Path $here 'nyelv\hu\Data'
-if ($jatek -eq '1848' -and (Test-Path $huSrc)) {
+if ($nemzetkozi -and (Test-Path $huSrc)) {
     $huDst = Join-Path $JatekMappa 'Nyelv\hu\Data'
     New-Item -ItemType Directory -Force $huDst | Out-Null
     Copy-Item -Force (Join-Path $huSrc '*') $huDst
@@ -100,7 +104,7 @@ if ($jatek -eq '1848' -and (Test-Path $huSrc)) {
     Say "Magyar forditas telepitve (inditonal: Magyar)" "Hungarian translation installed (launcher: Magyar)"
 }
 
-if ($jatek -eq '1848') {
+if ($nemzetkozi) {
     Say "Kesz! Inditas: 1848_inditas.exe" "Done! Start the game with 1848_inditas.exe"
 } else {
     $nev = Split-Path -Leaf $out
