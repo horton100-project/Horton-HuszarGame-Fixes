@@ -1,0 +1,7 @@
+LIBRARY javito
+EXPORTS
+  Ellenoriz
+  Keres
+  Pontosit
+  Javit
+  Bevezeto

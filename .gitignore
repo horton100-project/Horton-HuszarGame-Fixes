@@ -1,5 +1,6 @@
 build/
 dist/
 *.zip
+Horton-HuszarGame-Fixes-Telepito.exe
 *.log
 teszt/

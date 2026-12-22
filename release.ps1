@@ -59,7 +59,8 @@ if ($CsakTeszt) {
     if ($LASTEXITCODE -ne 0) { throw "A csomag letoltese nem sikerult (halozati hiba?). Futtasd ujra ugyanezt a parancsot." }
     Expand-Archive -Force teszt\Horton-HuszarGame-Fixes.zip teszt\csomag
     Write-Host ""
-    Write-Host "Kesz. Probald ki egy jatek-MASOLATON, pl.:"
+    Write-Host "Kesz. Az ablakos telepito: .\teszt\Horton-HuszarGame-Fixes-Telepito.exe"
+    Write-Host "Vagy PowerShellbol, egy jatek-MASOLATON, pl.:"
     Write-Host '  powershell -ExecutionPolicy Bypass -File .\teszt\csomag\telepites.ps1 -JatekMappa "C:\Jatek-teszt\1848"'
     exit 0
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds all binaries of the 1848 Windows 11 fix with MinGW (Linux or WSL).
-#   sudo apt install gcc-mingw-w64-i686 git zip
-#   ./build.sh            -> dist/ and Horton-HuszarGame-Fixes.zip
+#   sudo apt install gcc-mingw-w64-i686 nsis git zip
+#   ./build.sh            -> dist/, Horton-HuszarGame-Fixes.zip and Horton-HuszarGame-Fixes-Telepito.exe
+#   VERZIO=0.4.0 ./build.sh   (otherwise taken from the git tag)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -46,4 +47,12 @@ mkdir -p dist/licenses
 cp src/d3drm/COPYING.LIB dist/licenses/d3drm-LGPL-2.1.txt
 printf 'd3drm.dll: Wine project, LGPL-2.1, source: https://github.com/wine-mirror/wine/tree/%s/dlls/d3drm\nbuild script: build.sh in https://github.com/horton100-project/Horton-HuszarGame-Fixes\n' "$WINE_COMMIT" > dist/licenses/d3drm-SOURCE.txt
 ( cd dist && zip -qr ../Horton-HuszarGame-Fixes.zip . )
-ls -la dist Horton-HuszarGame-Fixes.zip
+
+echo "== telepito"
+VERZIO="${VERZIO:-${GITHUB_REF_NAME:-$(git describe --tags --abbrev=0 2>/dev/null || true)}}"
+VERZIO="${VERZIO#v}"
+[[ "$VERZIO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || VERZIO=0.0.0      # teszt build (nem tag)
+$CC -shared -O2 -s -Wall -Wextra -o build/javito.dll src/telepito/javito.c src/telepito/javito.def \
+    -Wl,--enable-stdcall-fixup -static-libgcc -ladvapi32 -lkernel32
+makensis -V2 -DVERZIO="$VERZIO" src/telepito/telepito.nsi
+ls -la dist Horton-HuszarGame-Fixes.zip Horton-HuszarGame-Fixes-Telepito.exe
