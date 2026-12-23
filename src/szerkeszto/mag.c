@@ -1,6 +1,6 @@
 #include <string.h>
 #include "mag.h"
-int m_osszeg(const MENTES *m) { long long s = 0; int i; for (i = 0; i < m->n - 3; i++) s += m->a[i]; return (int)(s % 2000); }
+int m_osszeg(const MENTES *m) { long long s = 0; int i; for (i = 0; i < m->n - 3; i++) s += m->a[i]; return (int)((s - m->kihagy) % 2000); }
 void m_lezar(MENTES *m) { m->a[m->n - 3] = m_osszeg(m); }
 static const FORMA F_PL   = { J_PL,   49, 49, 17, 20,  1, 3, 8, 10, 11, 12, 13, 14, 22,   0, 4, 5, 21, 22, 17, 11 };
 static const FORMA F_HUN  = { J_HUN,  52, 50, 17, 26,  1, 3, 8, 10, 11, 12, 13, 14, -1,   0, 4, 5, 21, 22, -1, -1 };
@@ -52,7 +52,7 @@ static int pl(MENTES *m, int *a, int n)
 }
 static int hun(MENTES *m, int *a, int n)
 {
-    int S0, v;
+    int S0, v, k, i, h;
     if (n < 20000 || a[0] != 2) return M_NEM;
     m->fajta = 2; m->W = m->H = 0;
     for (S0 = 40; S0 < 400; S0++) {
@@ -62,7 +62,14 @@ static int hun(MENTES *m, int *a, int n)
         v = n - m->C - HUN_VEGE;
         if (v < 26 * 50 || v > 26 * 400 || v % 26 || !egysegek_jok(m)) continue;
         m->V = v / 26; m->T = m->C + v;
-        return m_osszeg(m) == a[n - 3] ? M_OK : M_OSSZEG;
+        /* a fejlec utani 100-as tombben hetente csokkeno visszaszamlalok vannak (17-19.), ezeket a jatek
+           nem szamolja az osszegbe; ha a tomb mas eleme sem nulla, azt is elfogadjuk, ha ugy jon ki */
+        for (k = 0, h = m->S[1] + 26; k < 3; k++) {
+            m->kihagy = 0;
+            if (k < 2) for (i = k ? 0 : 17; i < (k ? 100 : 20); i++) m->kihagy += a[h + i];
+            if (m_osszeg(m) == a[n - 3]) return M_OK;
+        }
+        return M_OSSZEG;
     }
     return M_NEM;
 }

@@ -71,6 +71,19 @@ if ($md5 -eq 'AEE4EEDB0E08E8B31C4B34C264DECB67') {
 [System.IO.File]::WriteAllBytes($out, $script:bytes)
 Say "Elkeszult: $out" "Created: $out"
 
+# --- Pro Libertate v1.70 hivatalos kampanyszerkesztoje (ha megvan) / official campaign editor ---
+$szerk = Join-Path $JatekMappa 'Libertate Editor.exe'
+if ($jatek -eq 'ProLibertate' -and (Test-Path $szerk) -and (Get-FileHash -Algorithm MD5 $szerk).Hash -eq '082DC873C09DBC4DB8B8B6FA1CFB1851') {
+    $script:bytes = [System.IO.File]::ReadAllBytes($szerk)
+    Patch 0x116 ([byte[]](0x8E)) ([byte[]](0xAE))
+    Patch 0x1CEA59 $ascii.GetBytes('ersion') $ascii.GetBytes('1848fx')
+    foreach ($o in 0x1FB45E, 0x2729F2) { Patch $o $ascii.GetBytes('FullScreen') $ascii.GetBytes('WaitVBlank') }
+    foreach ($o in 0x1FB4BB, 0x272A4F) { Patch $o $ascii.GetBytes('electDriver') $ascii.GetBytes('ystemMemory') }
+    $szerkKi = Join-Path $JatekMappa 'Kampanyszerkeszto_ablakos.exe'
+    [System.IO.File]::WriteAllBytes($szerkKi, $script:bytes)
+    Say "Elkeszult a kampanyszerkeszto: $szerkKi" "Created the campaign editor: $szerkKi"
+}
+
 # --- DLL-ek es indito / DLLs and launcher ---
 $fajlok = @('v1848fx.dll', 'd3drm.dll')
 # az eredeti magyar kiadashoz nem kell magyaritas es nyelvvalaszto indito

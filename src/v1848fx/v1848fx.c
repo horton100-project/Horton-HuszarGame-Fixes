@@ -157,6 +157,11 @@ static const game_cfg games[] = {
       { IW(0x5c3ad7), MH(0x5c3af2), IW(0x5c3b03), MH(0x5c3b1e),
         IW(0x5aed1e), IH(0x5aed2d), IW(0x5aed71), IH(0x5aed80),
         IW(0x5c32a1), IH(0x5c32b0), IW(0x5c32ee), IH(0x5c32fd) } },
+    /* Pro Libertate v1.70 hivatalos kampanyszerkesztoje (Libertate Editor.exe) */
+    { 0x64D000, 0x46a6f8, 0x46a5d0, 0x46a584, 0x46a214, 0x46a3a0, 0x46a280, 0x46a684, 0x46a680, 0,
+      { IW(0x5b02fb), MH(0x5b0316), IW(0x5b0327), MH(0x5b0342),
+        IW(0x59b352), IH(0x59b361), IW(0x59b3a5), IH(0x59b3b4),
+        IW(0x5afac5), IH(0x5afad4), IW(0x5afb12), IH(0x5afb21) } },
     /* Hunyadi hadai v1.00: a terkep-nezetet a DXDraw.Display meretebol szamolja,
        ezert itt a Display-t es az ablakmereteket allitjuk (1024x768, 1280x1024, 1280x800) */
     { 0x65D000, 0x43f6c0, 0x43f5a8, 0x43f564, 0x43f200, 0x43f388, 0x43f26c, 0x43f654, 0x43f650, 0,

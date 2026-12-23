@@ -368,6 +368,30 @@ int WINAPI Javit(int jatek, const wchar_t *mappa)
     return eredmeny;
 }
 
+/* A Pro Libertate v1.70 hivatalos kampanyszerkesztoje (Libertate Editor.exe) - ugyanaz a motor,
+   ugyanazok a javitasok. 0: elkeszult, 1: nincs a mappaban vagy mas kiadas, 4: irasi hiba. */
+int WINAPI JavitSzerkeszto(const wchar_t *mappa)
+{
+    static const char MD5[] = "082DC873C09DBC4DB8B8B6FA1CFB1851";
+    wchar_t be[MAX_PATH], ki[MAX_PATH];
+    char h[33];
+    BYTE *b;
+    DWORD n;
+    BOOL ok;
+    int eredmeny;
+    if (!utvonal(be, mappa, L"Libertate Editor.exe") || !utvonal(ki, mappa, L"Kampanyszerkeszto_ablakos.exe")) return 1;
+    b = beolvas(be, &n);
+    if (!b) return 1;
+    ok = md5(b, n, h) && !strcmp(h, MD5);
+    ok = ok && csere(b, n, 0x116, "\x8E", "\xAE", 1);
+    ok = ok && csere(b, n, 0x1CEA59, "ersion", "1848fx", 6);
+    ok = ok && csere(b, n, 0x1FB45E, "FullScreen", "WaitVBlank", 10) && csere(b, n, 0x2729F2, "FullScreen", "WaitVBlank", 10);
+    ok = ok && csere(b, n, 0x1FB4BB, "electDriver", "ystemMemory", 11) && csere(b, n, 0x272A4F, "electDriver", "ystemMemory", 11);
+    eredmeny = !ok ? 1 : kiir(ki, b, n) ? 0 : 4;
+    HeapFree(GetProcessHeap(), 0, b);
+    return eredmeny;
+}
+
 /* Az eredeti programfajl teljes utvonala (a parancsikon ikonjahoz); ki: legalabb PUFFER karakter. */
 int WINAPI EredetiExe(int jatek, const wchar_t *mappa, wchar_t *ki)
 {

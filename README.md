@@ -49,6 +49,21 @@ Külön ablakos program (**Huszár Games mentésszerkesztő**, `Huszar-mentessze
 
 A játékokat magától megkeresi, a **Tallózás…** gombbal kézzel is megadható a játék mappája. Felülírás előtt mindig másolatot készít, az **Előző változat visszaállítása** gombbal lépésenként vissza lehet térni. Az 1848-nál az eredeti magyar és a nemzetközi kiadás mentéseit is ismeri, a Pro Libertaténál a v1.2, v1.50 és v1.70 mentéseit. Csata közben készült mentést nem nyit meg. Új sereget nem tud létrehozni.
 
+**Kampányok átírása** (a 0.7.0-s verziótól): a **Mentett játékok / Kampányok** kapcsolóval a játékok saját hadjáratai is megnyithatók, a Pro Libertaténál a hivatalos kampányszerkesztővel készült saját kampányok is. Amit itt átírsz, az új játékok kezdőállása lesz, a már megkezdett játékokat nem érinti.
+
+- Ugyanazok az adatok írhatók át, mint a mentéseknél. Kivétel az 1848 lelkesedése: azt új játéknál maga a játék állítja be.
+- A Pro Libertate a gyári hadjáratok befolyását induláskor megduplázza, ezért ott a mező neve „Befolyás ×2”.
+- Az átírt hadjáratok mellett a listában „átírva” áll. Az eredetihez az **Előző változat visszaállítása** gombbal lehet visszatérni (annyiszor kell megnyomni, ahányszor mentettél).
+- A javítás eltávolítása az átírt kampányokat nem állítja vissza, ezt előtte tedd meg a szerkesztőben.
+
+### Pro Libertate kampányszerkesztő
+
+A Pro Libertate v1.70-hez a Huszár Games saját kampányszerkesztőt is adott (`Libertate Editor.exe`), amely ugyanúgy nem indult el Windows 10/11 alatt, mint a játék. A 0.7.0-s verziótól a telepítő ezt is javítja, ha a játék mappájában megtalálja: javított másolat készül róla (`Kampanyszerkeszto_ablakos.exe`), és a Start menübe kerül **Pro Libertate kampányszerkesztő** néven. Az eredeti fájl érintetlen marad.
+
+- A térképen az **Editor** gombbal nyílik meg. A kampány neve, kezdete és vége, a két oldal készletei, az időjárás és a seregek állíthatók be, a felülete angol.
+- Az elmentett kampány a játékban a **Felhasználói kampányok** között jelenik meg.
+- Leírása a játék mappájában van: `PL SZERKESZTO KEZIKONYV.pdf`.
+
 ## Támogatott kiadások és letöltésük
 
 Ezekkel a kiadásokkal működik a javítás. Mindegyik játék ingyenes.
@@ -84,7 +99,7 @@ A `Horton-HuszarGame-Fixes.zip` kicsomagolása után, a játék mappáját megad
 powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Matrix Games\1848"
 ```
 
-Indítás: `1848_inditas.exe` (1848, nemzetközi kiadás), `1848_ablakos.exe` (1848, eredeti magyar kiadás), `Libertate_ablakos.exe` (Pro Libertate), `Hunyadi_ablakos.exe` (Hunyadi hadai). A mentésszerkesztő is a csomagban van; a Halifax-javítást csak az ablakos telepítő tudja feltenni.
+Indítás: `1848_inditas.exe` (1848, nemzetközi kiadás), `1848_ablakos.exe` (1848, eredeti magyar kiadás), `Libertate_ablakos.exe` (Pro Libertate), `Hunyadi_ablakos.exe` (Hunyadi hadai). A Pro Libertate v1.70 kampányszerkesztőjéből `Kampanyszerkeszto_ablakos.exe` készül. A mentésszerkesztő is a csomagban van; a Halifax-javítást csak az ablakos telepítő tudja feltenni.
 
 ## Magyar fordítás
 
@@ -124,7 +139,9 @@ Hungarian translation of the English texts is included (our own work, based on t
 
 **Optional extras** (not ticked by default in the installer):
 - **Halifax fix** (Pro Libertate, since 0.5.0) – in the original American map Halifax is surrounded by sea and cannot be attacked. The fix adds a shore below the town so it can be captured from the sea. It changes four map files of your own installation; the originals are backed up and restored on uninstall.
-- **Hussar Games saved game editor** (Hungarian interface; all three games since 0.6.0) – change morale, readiness, experience, supply and strength of armies in your saved games, plus money and resources in Pro Libertate and Hunyadi hadai, and army positions and towns in Pro Libertate. It backs up every save it overwrites.
+- **Hussar Games saved game editor** (Hungarian interface; all three games since 0.6.0) – change morale, readiness, experience, supply and strength of armies in your saved games, plus money and resources in Pro Libertate and Hunyadi hadai, and army positions and towns in Pro Libertate. It backs up every save it overwrites. Since 0.7.0 it can also edit the starting positions of the built-in campaigns of all three games and of your own Pro Libertate campaigns.
+
+Since 0.7.0 the installer also fixes the official **Pro Libertate v1.70 campaign editor** (`Libertate Editor.exe`, English interface) if it is in the game folder: a patched copy named `Kampanyszerkeszto_ablakos.exe` and a Start menu shortcut are created, the original file is left untouched.
 
 Download the original games (all freeware):
 - **1848** – Matrix Games / Battlefront edition, v1.3 (English; `1848.rar` containing `1848-Freedownload.exe`): <https://archive.org/details/1848_game>

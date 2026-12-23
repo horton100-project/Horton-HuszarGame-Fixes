@@ -149,13 +149,14 @@ ${Szoveg} u_fut "Fut a játék. Lépj ki belőle, és próbáld újra." "The gam
 ${Szoveg} u_nyelv "Az eredeti angol szövegeket nem sikerült visszaállítani. A mentésük itt marad:" "The original English texts could not be restored. The backup is kept here:"
 
 ${Szoveg} k_cim "Kiegészítők" "Extras"
+${Szoveg} kampszerk "Pro Libertate kampányszerkesztő" "Pro Libertate campaign editor"
 ${Szoveg} k_alcim "Ezek nem szükségesek a játékhoz, csak akkor jelöld be, ha szeretnéd." "These are optional. Tick them only if you want them."
 ${Szoveg} k_hal "Halifax-javítás (Pro Libertate)" "Halifax fix (Pro Libertate)"
 ${Szoveg} k_hal_l "Az amerikai térképen Halifaxet az eredeti játékban nem lehet megtámadni, mert minden oldalról tenger veszi körül. Ez a javítás partot tesz alá, így a város tenger felől elfoglalható. A játék négy térképfájlját módosítja, az eredetikről másolat készül." "In the original game Halifax cannot be attacked because it is surrounded by sea. This fix adds a shore below it, so the town can be captured from the sea. It modifies four map files of the game; the originals are backed up."
 ${Szoveg} k_hal_mas "Ennél a játéknál nem telepíthető: a térképfájljai eltérnek az eredetitől." "Not available for this game: its map files differ from the originals."
 ${Szoveg} k_hal_nincs "Csak a Pro Libertatéhoz: ha azt is javítod, az előző oldalon jelöld be." "Pro Libertate only: tick it on the previous page if you want to fix it too."
 ${Szoveg} k_szerk "Huszár Games mentésszerkesztő" "Hussar Games saved game editor"
-${Szoveg} k_szerk_l "Külön program az 1848, a Pro Libertate és a Hunyadi hadai mentéseihez: morált, készenlétet, ellátmányt, létszámot, a Pro Libertatéban és a Hunyadi hadaiban pénzt is adhatsz. Az átírt mentésről mindig másolat készül." "A separate program (in Hungarian) for the saved games of 1848, Pro Libertate and Hunyadi hadai: change morale, readiness, supply and strength, and money in Pro Libertate and Hunyadi hadai. It always backs up the save it overwrites."
+${Szoveg} k_szerk_l "Külön program az 1848, a Pro Libertate és a Hunyadi hadai mentéseihez és hadjárataihoz: morált, készenlétet, ellátmányt, létszámot, a Pro Libertatéban és a Hunyadi hadaiban pénzt is adhatsz. Az átírt fájlról mindig másolat készül." "A separate program (in Hungarian) for the saved games and campaigns of 1848, Pro Libertate and Hunyadi hadai: change morale, readiness, supply and strength, and money in Pro Libertate and Hunyadi hadai. It always backs up the file it overwrites."
 ${Szoveg} h_hal "Nem sikerült módosítani a Pro Libertate térképét. Ha fut a játék, lépj ki belőle, és próbáld újra. A „Mégse” gombbal a Halifax-javítás kimarad, a többi települ.$\r$\n$\r$\nHibakód:" "The Pro Libertate map could not be changed. If the game is running, close it and try again. Cancel skips the Halifax fix and installs the rest.$\r$\n$\r$\nError code:"
 ${Szoveg} h_halv "Nem sikerült visszaállítani a Pro Libertate eredeti térképét. Ha fut a játék, lépj ki belőle, és próbáld újra." "The original Pro Libertate map could not be restored. If the game is running, close it and try again."
 ${Szoveg} h_szerk "Fut a mentésszerkesztő. Zárd be, és próbáld újra." "The saved game editor is running. Close it and try again."
@@ -166,6 +167,7 @@ ${Szoveg} h_szerk "Fut a mentésszerkesztő. Zárd be, és próbáld újra." "Th
 !define KI0  "1848_ablakos.exe"
 !define KI1  "Libertate_ablakos.exe"
 !define KI2  "Hunyadi_ablakos.exe"
+!define KAMPSZERK "Kampanyszerkeszto_ablakos.exe"   ; Pro Libertate v1.70 hivatalos szerkesztoje
 !define JNEV0 "1848"
 !define JNEV1 "Pro Libertate"
 !define JNEV2 "Hunyadi hadai"
@@ -628,6 +630,18 @@ FunctionEnd
       WriteRegStr HKLM "${REG}" "Asztal${N}" "$DESKTOP\${JNEV${N}} $(ablakos).lnk"
     ${EndIf}
     WriteRegStr HKLM "${REG}" "Mappa${N}" "$Mappa${N}"
+    !if ${N} == 1
+      ; a v1.70 hivatalos kampanyszerkesztoje, ha megvan a jatek mappajaban
+      StrCpy $R0 $Mappa1
+      System::Call '$PLUGINSDIR\javito.dll::JavitSzerkeszto(w R0) i .r1'
+      ${If} $1 = 0
+        DetailPrint "$(m_javitas) $(kampszerk)"
+        SetOutPath "$Mappa1"
+        CreateShortcut "${MENU}\$(kampszerk).lnk" "$Mappa1\${KAMPSZERK}" "" "$Mappa1\Libertate Editor.exe" 0
+      ${Else}
+        Delete "${MENU}\$(kampszerk).lnk"
+      ${EndIf}
+    !endif
   ${EndIf}
 !macroend
 
@@ -694,6 +708,10 @@ FunctionEnd
     ${Loop}
     Delete "$Mappa${N}\d3drm.dll"
     Rename "$Mappa${N}\d3drm.dll.eredeti" "$Mappa${N}\d3drm.dll"
+    !if ${N} == 1
+      Delete "$Mappa1\${KAMPSZERK}"
+      Delete "${MENU}\$(kampszerk).lnk"
+    !endif
     !if ${N} == 0
       Delete "$Mappa0\1848_inditas.exe"
       ; az indito altal elmentett eredeti (angol) fajlok visszaallitasa

@@ -9,7 +9,7 @@ typedef struct {
     int u_osztaly, u_sereg, u_tap, u_mor, u_kesz, u_ell, u_letsz, u_szaz, u_mormax;
     int a_tab, a_x, a_y, a_x2, a_y2, a_or, a_osszeg;  /* -1: nincs ilyen mezo */
 } FORMA;
-typedef struct { int *a, n, jatek, fajta /*3 Amerika, 2 Magyarorszag*/, W, H, V; int S[2], U[2], NU[2], A[2], NA[2], C, T, datum; const FORMA *f; } MENTES;
+typedef struct { int *a, n, jatek, fajta /*3 Amerika, 2 Magyarorszag*/, W, H, V; int S[2], U[2], NU[2], A[2], NA[2], C, T, datum, kihagy; const FORMA *f; } MENTES;
 typedef struct { int p, tab, x, y, or, db, letsz[3], mor, kesz, tap, ell; } SEREG;
 enum { M_OK, M_NEM, M_CSATA, M_OSSZEG };
 enum { H_OK, H_NINCSMEZO, H_VIZ, H_ELLENSEG, H_VAROS, H_ORSEG, H_HAJON };
