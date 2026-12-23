@@ -18,12 +18,19 @@ Unicode true
 !define REGUN   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NEV}"
 !define REG     "Software\${NEV}"
 !define MENU    "$SMPROGRAMS\Huszár Games javítás"
+!define SZERK   "Pro-Libertate-mentesszerkeszto.exe"
+!define SZERKLNK "Pro Libertate mentésszerkesztő.lnk"
+; a kulon kiadott Halifax-proba (0.1.0, 0.2.0) nyomai, ezeket atveszi ez a telepito
+!define PREG    "Software\Horton-Halifax-javitas"
+!define PMENU   "$SMPROGRAMS\Pro Libertate Halifax-próba"
+!define PDIR    "$PROGRAMFILES32\Horton-Halifax-javitas"
 
 !include MUI2.nsh
 !include nsDialogs.nsh
 !include LogicLib.nsh
 !include WinMessages.nsh
 !include StrFunc.nsh
+!include FileFunc.nsh
 ${Using:StrFunc} StrLoc
 
 Name "$(cim)"
@@ -63,6 +70,13 @@ Var Kerestunk
 Var AsztalKell
 Var hAsztal
 Var hBetu
+; Pro Libertate kiegeszitok: Halifax-javitas es mentesszerkeszto
+Var HalKell
+Var HalAllapot                    ; 0 nincs, 1 eredeti terkep, 2 mar javitott, 3 mas terkep, 4 felig
+Var SzerkKell
+Var hHal
+Var hSzerk
+Var KiegKesz
 
 ; ---------------------------------------------------------------- oldalak
 !define MUI_ICON   "ikon.ico"
@@ -75,6 +89,7 @@ Var hBetu
 !define MUI_WELCOMEPAGE_TEXT  "$(udv_szoveg)"
 !insertmacro MUI_PAGE_WELCOME
 Page custom JatekokOldal JatekokTovabb
+Page custom KiegOldal KiegTovabb
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "$(kesz_cim)"
 !define MUI_FINISHPAGE_TEXT  "$(kesz_szoveg)"
@@ -129,6 +144,17 @@ ${Szoveg} kesz_link "A javítás honlapja" "Project page"
 ${Szoveg} ablakos "(Windows 11 javítás)" "(Windows 11 fix)"
 ${Szoveg} u_fut "Fut a játék. Lépj ki belőle, és próbáld újra." "The game is running. Close it and try again."
 ${Szoveg} u_nyelv "Az eredeti angol szövegeket nem sikerült visszaállítani. A mentésük itt marad:" "The original English texts could not be restored. The backup is kept here:"
+
+${Szoveg} k_cim "Pro Libertate – kiegészítők" "Pro Libertate – extras"
+${Szoveg} k_alcim "Ezek nem szükségesek a játékhoz, csak akkor jelöld be, ha szeretnéd." "These are optional. Tick them only if you want them."
+${Szoveg} k_hal "Halifax-javítás" "Halifax fix"
+${Szoveg} k_hal_l "Az amerikai térképen Halifaxet az eredeti játékban nem lehet megtámadni, mert minden oldalról tenger veszi körül. Ez a javítás partot tesz alá, így a város tenger felől elfoglalható. A játék négy térképfájlját módosítja, az eredetikről másolat készül." "In the original game Halifax cannot be attacked because it is surrounded by sea. This fix adds a shore below it, so the town can be captured from the sea. It modifies four map files of the game; the originals are backed up."
+${Szoveg} k_hal_mas "Ennél a játéknál nem telepíthető: a térképfájljai eltérnek az eredetitől." "Not available for this game: its map files differ from the originals."
+${Szoveg} k_szerk "Mentésszerkesztő" "Saved game editor"
+${Szoveg} k_szerk_l "Külön program, amellyel a kimentett játékokban pénzt, készletet és morált adhatsz, vagy áthelyezheted a seregeket. Az átírt mentésről mindig másolat készül." "A separate program (in Hungarian) for changing money, supplies and morale or moving armies in your saved games. It always backs up the save it overwrites."
+${Szoveg} h_hal "Nem sikerült módosítani a Pro Libertate térképét. Ha fut a játék, lépj ki belőle, és próbáld újra. A „Mégse” gombbal a Halifax-javítás kimarad, a többi települ.$\r$\n$\r$\nHibakód:" "The Pro Libertate map could not be changed. If the game is running, close it and try again. Cancel skips the Halifax fix and installs the rest.$\r$\n$\r$\nError code:"
+${Szoveg} h_halv "Nem sikerült visszaállítani a Pro Libertate eredeti térképét. Ha fut a játék, lépj ki belőle, és próbáld újra." "The original Pro Libertate map could not be restored. If the game is running, close it and try again."
+${Szoveg} h_szerk "Fut a mentésszerkesztő. Zárd be, és próbáld újra." "The saved game editor is running. Close it and try again."
 
 ; ---------------------------------------------------------------- telepito: segedek
 
@@ -185,9 +211,22 @@ Function .onInit
   SetShellVarContext all
   InitPluginsDir
   File "/oname=$PLUGINSDIR\javito.dll" "${DIST}/../build/javito.dll"
+  File "/oname=$PLUGINSDIR\halifax.dll" "${DIST}/../build/halifax.dll"
   StrCpy $AsztalKell ${BST_CHECKED}
   ${If} ${Silent}
     Call Kereses
+    Call KiegAlap
+    ${GetParameters} $0                     ; csendes telepiteshez: /HALIFAX=1 /SZERKESZTO=1 (vagy 0)
+    ClearErrors
+    ${GetOptions} $0 "/HALIFAX=" $1
+    ${IfNot} ${Errors}
+      StrCpy $HalKell $1
+    ${EndIf}
+    ClearErrors
+    ${GetOptions} $0 "/SZERKESZTO=" $1
+    ${IfNot} ${Errors}
+      StrCpy $SzerkKell $1
+    ${EndIf}
   ${EndIf}
 FunctionEnd
 
@@ -240,6 +279,9 @@ FunctionEnd
     ${Else}
       ${NSD_Uncheck} $hPipa${N}
     ${EndIf}
+    !if ${N} == 1
+      Call GombFelirat
+    !endif
   FunctionEnd
   Function Talloz${N}
     Pop $0
@@ -273,6 +315,21 @@ FunctionEnd
   !insertmacro AllapotKiir ${N}
 !macroend
 
+; A kovetkezo oldal csak a Pro Libertatehoz jelenik meg; a gomb felirata ehhez igazodik
+Function GombFelirat
+  ${NSD_GetState} $hPipa1 $0
+  GetDlgItem $1 $HWNDPARENT 1
+  ${If} $0 = ${BST_CHECKED}
+    SendMessage $1 ${WM_SETTEXT} 0 "STR:$(^NextBtn)"
+  ${Else}
+    SendMessage $1 ${WM_SETTEXT} 0 "STR:$(^InstallBtn)"
+  ${EndIf}
+FunctionEnd
+Function PipaKatt1
+  Pop $0
+  Call GombFelirat
+FunctionEnd
+
 Function LetoltesKatt
   Pop $0
   ExecShell open "${WEB}#támogatott-kiadások-és-letöltésük"
@@ -301,6 +358,8 @@ Function JatekokOldal
   Pop $0
   SetCtlColors $0 0x0B57D0 transparent
   ${NSD_OnClick} $0 LetoltesKatt
+  ${NSD_OnClick} $hPipa1 PipaKatt1
+  Call GombFelirat
   nsDialogs::Show
 FunctionEnd
 
@@ -333,7 +392,164 @@ Function JatekokTovabb
   ${EndIf}
 FunctionEnd
 
+; ---------------------------------------------------------------- kiegeszitok oldal
+
+Function HalNez
+  StrCpy $HalAllapot 0
+  ${If} $Kell1 = ${BST_CHECKED}
+    StrCpy $R0 $Mappa1
+    System::Call '$PLUGINSDIR\halifax.dll::Allapot(w R0) i .r0 ? u'
+    StrCpy $HalAllapot $0
+  ${EndIf}
+FunctionEnd
+
+; Alapertek: ami mar fent van, az be van jelolve, mas nincs
+Function KiegAlap
+  Call HalNez
+  StrCpy $HalKell ${BST_UNCHECKED}
+  ${If} $HalAllapot = 2
+  ${OrIf} $HalAllapot = 4
+    StrCpy $HalKell ${BST_CHECKED}
+  ${EndIf}
+  StrCpy $SzerkKell ${BST_UNCHECKED}
+  ${If} ${FileExists} "$INSTDIR\${SZERK}"
+  ${OrIf} ${FileExists} "${PDIR}\${SZERK}"
+    StrCpy $SzerkKell ${BST_CHECKED}
+  ${EndIf}
+FunctionEnd
+
+Function KiegOldal
+  ${If} $Kell1 <> ${BST_CHECKED}
+    StrCpy $HalKell ${BST_UNCHECKED}
+    StrCpy $SzerkKell ${BST_UNCHECKED}
+    ${If} ${FileExists} "$INSTDIR\${SZERK}"      ; amit nem kerdezunk meg, azt nem is tavolitjuk el
+      StrCpy $SzerkKell ${BST_CHECKED}
+    ${EndIf}
+    StrCpy $KiegKesz ""
+    Abort
+  ${EndIf}
+  ${If} $KiegKesz != $Mappa1
+    Call KiegAlap
+    StrCpy $KiegKesz $Mappa1
+  ${EndIf}
+  !insertmacro MUI_HEADER_TEXT "$(k_cim)" "$(k_alcim)"
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == error
+    Abort
+  ${EndIf}
+  ${NSD_CreateCheckbox} 0 2u 100% 11u "$(k_hal)"
+  Pop $hHal
+  SendMessage $hHal ${WM_SETFONT} $hBetu 1
+  ${NSD_SetState} $hHal $HalKell
+  ${NSD_CreateLabel} 12u 15u 285u 42u "$(k_hal_l)"
+  Pop $1
+  ${If} $HalAllapot = 0
+  ${OrIf} $HalAllapot = 3
+    ${NSD_SetState} $hHal ${BST_UNCHECKED}
+    EnableWindow $hHal 0
+    ${NSD_SetText} $1 "$(k_hal_mas)"
+  ${EndIf}
+  ${NSD_CreateCheckbox} 0 66u 100% 11u "$(k_szerk)"
+  Pop $hSzerk
+  SendMessage $hSzerk ${WM_SETFONT} $hBetu 1
+  ${NSD_SetState} $hSzerk $SzerkKell
+  ${NSD_CreateLabel} 12u 79u 285u 34u "$(k_szerk_l)"
+  Pop $1
+  nsDialogs::Show
+FunctionEnd
+Function KiegTovabb
+  ${NSD_GetState} $hHal $HalKell
+  ${NSD_GetState} $hSzerk $SzerkKell
+FunctionEnd
+
 ; ---------------------------------------------------------------- telepites
+
+; A kulon kiadott Halifax-probat atveszi: a javitott jatekok listaja ide kerul, a program eltunik
+Function ProbaAtvesz
+  StrCpy $R2 0
+  ${Do}
+    EnumRegValue $0 HKLM "${PREG}\Mappak" $R2
+    ${If} $0 == ""
+      ${ExitDo}
+    ${EndIf}
+    WriteRegStr HKLM "${REG}\Halifax" "$0" "1"
+    IntOp $R2 $R2 + 1
+  ${Loop}
+  ${If} ${FileExists} "${PDIR}\Eltavolitas.exe"
+    Delete "$DESKTOP\${SZERKLNK}"
+    Delete "${PMENU}\Mentésszerkesztő.lnk"
+    RMDir "${PMENU}"
+    Delete "${PDIR}\Pro-Libertate-mentesszerkeszto.html"
+    Delete "${PDIR}\${SZERK}"
+    Delete "${PDIR}\ikon.ico"
+    Delete "${PDIR}\libjpeg-turbo-LICENSE.md"
+    Delete "${PDIR}\README.ijg"
+    Delete "${PDIR}\halifax.dll"
+    Delete "${PDIR}\Eltavolitas.exe"
+    RMDir "${PDIR}"
+  ${EndIf}
+  DeleteRegKey HKLM "${PREG}"
+  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Horton-Halifax-javitas"
+FunctionEnd
+
+Function Kiegeszitok
+  Call ProbaAtvesz
+  ${If} $Kell1 = ${BST_CHECKED}
+    Call HalNez
+    ${If} $HalKell = 1
+    ${AndIf} $HalAllapot <> 0
+    ${AndIf} $HalAllapot <> 3
+      DetailPrint "$(m_javitas) $(k_hal)"
+      ${Do}
+        StrCpy $R0 $Mappa1
+        System::Call '$PLUGINSDIR\halifax.dll::Telepit(w R0) i .r1 ? u'
+        ${If} $1 = 0
+          WriteRegStr HKLM "${REG}\Halifax" "$Mappa1" "1"
+          ${ExitDo}
+        ${EndIf}
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(h_hal) $1" /SD IDCANCEL IDRETRY +2
+        ${ExitDo}
+      ${Loop}
+    ${ElseIf} $HalAllapot = 2
+    ${OrIf} $HalAllapot = 4                 ; kivette elole a pipat: az eredeti terkep jon vissza
+      ${Do}
+        StrCpy $R0 $Mappa1
+        System::Call '$PLUGINSDIR\halifax.dll::Visszaallit(w R0) i .r1 ? u'
+        ${If} $1 = 0
+          DeleteRegValue HKLM "${REG}\Halifax" "$Mappa1"
+          ${ExitDo}
+        ${EndIf}
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(h_halv)" /SD IDCANCEL IDRETRY +2
+        ${ExitDo}
+      ${Loop}
+    ${EndIf}
+  ${EndIf}
+  SetOutPath "$INSTDIR"
+  File "${DIST}/../build/halifax.dll"      ; az eltavolito ezzel allitja vissza a terkepet
+  ${If} $SzerkKell = 1
+    ${Do}
+      ClearErrors
+      SetOverwrite try
+      File "${DIST}/${SZERK}"
+      SetOverwrite on
+      ${IfNot} ${Errors}
+        ${ExitDo}
+      ${EndIf}
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(h_szerk)" /SD IDCANCEL IDRETRY +2
+      ${ExitDo}
+    ${Loop}
+    CreateDirectory "${MENU}"
+    CreateShortcut "${MENU}\${SZERKLNK}" "$INSTDIR\${SZERK}"
+    ${If} $AsztalKell = ${BST_CHECKED}
+      CreateShortcut "$DESKTOP\${SZERKLNK}" "$INSTDIR\${SZERK}"
+    ${EndIf}
+  ${ElseIf} ${FileExists} "$INSTDIR\${SZERK}"
+    Delete "$INSTDIR\${SZERK}"
+    Delete "${MENU}\${SZERKLNK}"
+    Delete "$DESKTOP\${SZERKLNK}"
+  ${EndIf}
+FunctionEnd
 
 !macro JatekTelepit N
   ${If} $Kell${N} = ${BST_CHECKED}
@@ -425,12 +641,13 @@ Section
   WriteRegStr HKLM "${REGUN}" "QuietUninstallString" '"$INSTDIR\Eltavolitas.exe" /S'
   WriteRegDWORD HKLM "${REGUN}" "NoModify" 1
   WriteRegDWORD HKLM "${REGUN}" "NoRepair" 1
-  WriteRegDWORD HKLM "${REGUN}" "EstimatedSize" 400
+  WriteRegDWORD HKLM "${REGUN}" "EstimatedSize" 1200
   WriteRegStr HKLM "${REG}" "Nyelv" "$LANGUAGE"
 
   !insertmacro JatekTelepit 0
   !insertmacro JatekTelepit 1
   !insertmacro JatekTelepit 2
+  Call Kiegeszitok
   SetOutPath "$TEMP"
   ${If} ${Silent}
     Call Elenged
@@ -492,12 +709,40 @@ FunctionEnd
 !macroend
 
 Section Uninstall
+  ; eloszor az eredeti terkep: ha fut a jatek, itt meg semmi nem torlodott
+  InitPluginsDir
+  CopyFiles /SILENT "$INSTDIR\halifax.dll" "$PLUGINSDIR\halifax.dll"
+  ${Do}
+    EnumRegValue $R3 HKLM "${REG}\Halifax" 0
+    ${If} $R3 == ""
+      ${ExitDo}
+    ${EndIf}
+    ${If} ${FileExists} "$R3\Libertate.exe"
+      ${Do}
+        StrCpy $R0 $R3
+        System::Call '$PLUGINSDIR\halifax.dll::Visszaallit(w R0) i .r1 ? u'
+        ${If} $1 = 0
+          ${ExitDo}
+        ${EndIf}
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(h_halv)$\r$\n$\r$\n$R3" /SD IDCANCEL IDRETRY +2
+        Abort
+      ${Loop}
+    ${EndIf}
+    DeleteRegValue HKLM "${REG}\Halifax" "$R3"
+  ${Loop}
+  Delete "$DESKTOP\${SZERKLNK}"
+  Delete "${MENU}\${SZERKLNK}"
+  Delete "$INSTDIR\${SZERK}"
+  Delete "$INSTDIR\halifax.dll"
+  DeleteRegKey HKCU "Software\Horton-Mentesszerkeszto"
   !insertmacro JatekEltavolit 0
   !insertmacro JatekEltavolit 1
   !insertmacro JatekEltavolit 2
   RMDir "${MENU}"
   Delete "$INSTDIR\licenses\d3drm-LGPL-2.1.txt"
   Delete "$INSTDIR\licenses\d3drm-SOURCE.txt"
+  Delete "$INSTDIR\licenses\libjpeg-turbo-LICENSE.md"
+  Delete "$INSTDIR\licenses\libjpeg-turbo-README.ijg"
   RMDir "$INSTDIR\licenses"
   Delete "$INSTDIR\LICENSE"
   Delete "$INSTDIR\ikon.ico"

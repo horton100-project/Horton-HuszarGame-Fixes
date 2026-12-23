@@ -1,0 +1,7 @@
+LIBRARY halifax
+EXPORTS
+  Allapot
+  Telepit
+  Visszaallit
+  Keres
+  Pontosit

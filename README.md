@@ -8,7 +8,7 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre oszto
 - **Pro Libertate** (2006) – a Rákóczi-szabadságharc (1703–1711) és az amerikai függetlenségi háború; Huszár Games, v1.2, v1.50 és v1.70
 - **Hunyadi hadai** (2008) – Hunyadi János háborúi; Huszár Games, v1.00
 
-> **Fontos:** ez a tároló **nem tartalmazza a játékokat** és semmilyen részét (exe, grafika, szövegek). A játék a jogtulajdonosok (Huszár Games) tulajdona. A javítás a már telepített, eredeti játékot igazítja a mai Windowshoz.
+> **Fontos:** ez a tároló **nem tartalmazza a játékokat** és semmilyen részét (exe, grafika, szövegek). A játék a jogtulajdonosok (Huszár Games) tulajdona. A javítás a már telepített, eredeti játékot igazítja a mai Windowshoz. A Halifax-javítás is csak a változás leírását tartalmazza, a telepítő a felhasználó saját térképfájljaira alkalmazza.
 
 ## Mit javít?
 
@@ -22,6 +22,31 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre oszto
 | Pro Libertate, Hunyadi hadai: a taktikai csatatér csak 1024×768-as | a csatatér is a teljes monitort kitölti |
 | Kék háttér az egységek körül (16 bites sprite-ok 32 bites felületen) | átlátszó szín (color key) javítása |
 | A magyar módban angolul maradt menüpontok és üzenetek | magyar szövegek, nyelvválasztó indító |
+
+## Kiegészítők a Pro Libertatéhoz
+
+A 0.5.0-s verziótól a telepítő „Kiegészítők” oldalán két dolog választható. Egyik sem szükséges a játékhoz, alapból nincsenek bejelölve.
+
+### Halifax-javítás
+
+Az eredeti játék amerikai térképén Halifaxet nem lehet megtámadni, mert minden oldalról tenger veszi körül. A javítás partot tesz a város alá, így Halifax tenger felől elfoglalható.
+
+- **Hogyan juthatsz oda?** Egy kikötőben álló seregen jobb gomb → **Tengeri szállítás**, majd jobb gomb a Halifax alatti parton. Partraszállás után jelöld ki a sereget, és kattints jobb gombbal Halifaxre.
+- A megkezdett hadjáratokban is működik.
+- A játék négy térképfájlját módosítja (`DXG\palya30.jpg`, `palya31.jpg`, `palya32.jpg` és `Data\Terep3.dat`). Az eredetiekről másolat készül a játék `Halifax-mentes` mappájába. Ha a térképfájlok eltérnek az eredetitől, a telepítő nem nyúl hozzájuk.
+- **Visszavonás:** futtasd újra a telepítőt, és vedd ki a pipát, vagy távolítsd el a javítást. Mindkét esetben az eredeti térkép áll vissza.
+- **Mennyire kipróbált?** Gépi ellenféllel 67 héten át hiba nélkül futott. Halifax ostroma, vagyis hogy az angolok visszatámadják a várost, a próbák alatt nem fordult elő. Ha ilyet látsz, vagy hibát találsz, írd meg az [Issues](https://github.com/horton100-project/Horton-HuszarGame-Fixes/issues) oldalon.
+
+### Mentésszerkesztő
+
+Külön ablakos program (`Pro-Libertate-mentesszerkeszto.exe`), amellyel a kimentett játékokat lehet átírni, próbához vagy csak a játék kedvéért:
+
+- pénz, újonc, puska, ló, ágyú, befolyás és lelkesedés mindkét oldalon,
+- a seregek morálja, készenléte, tapasztalata, ellátmánya és létszáma,
+- seregek áthelyezése egy város mellé vagy egy megadott mezőre,
+- a városok gazdája és készlete.
+
+A játékot magától megkeresi. Felülírás előtt mindig másolatot készít, az **Előző változat visszaállítása** gombbal lépésenként vissza lehet térni. A v1.2, v1.50 és v1.70 mentéseit ismeri, a magyar és az amerikai hadjáratokét is; szerkesztett mentést játék közben a v1.70 amerikai hadjáratában próbáltam ki. Csata közben készült mentést nem nyit meg. Új sereget nem tud létrehozni.
 
 ## Támogatott kiadások és letöltésük
 
@@ -43,12 +68,12 @@ Ezekkel a kiadásokkal működik a javítás. Mindegyik játék ingyenes.
 ## Telepítés
 
 1. Telepítsd az eredeti játékot a fenti táblázatból.
-2. Töltsd le a **Releases** oldalról a legfrissebb **`Horton-HuszarGame-Fixes-Telepito.exe`**-t, és indítsd el. A telepítő megkeresi a játékokat; ha valamelyiket nem találja, a **Tallózás...** gombbal mutasd meg a mappáját.
+2. Töltsd le a **Releases** oldalról a legfrissebb **`Horton-HuszarGame-Fixes-Telepito.exe`**-t, és indítsd el. A telepítő megkeresi a játékokat; ha valamelyiket nem találja, a **Tallózás...** gombbal mutasd meg a mappáját. A Pro Libertatéhoz a következő oldalon választhatod ki a [kiegészítőket](#kiegészítők-a-pro-libertatéhoz).
 3. Indítsd a játékot az új asztali parancsikonnal (vagy a Start menü „Huszár Games javítás” mappájából). Az 1848 nemzetközi kiadása indításkor megkérdezi a nyelvet.
 
 > **„A Windows megvédte a számítógépét”** – a telepítő nincs digitálisan aláírva, ezért a Windows SmartScreen figyelmeztethet. Ha innen, a Releases oldalról töltötted le: **További információ → Futtatás mindenképpen**.
 
-A telepítő felismeri, melyik kiadás van a gépen (MD5), az eredetihez nem nyúl, hanem egy javított másolatot készít. Ha a kiadás eltér az eddig kipróbáltaktól, de a javítás alkalmazható rá, figyelmeztetés után az is feltelepíthető. Eltávolítás: Windows **Gépház → Alkalmazások** → „Huszár Games játékok – Windows 10/11 javítás”; ez az 1848 eredeti angol szövegeit is visszaállítja.
+A telepítő felismeri, melyik kiadás van a gépen (MD5), az eredetihez nem nyúl, hanem egy javított másolatot készít. Ha a kiadás eltér az eddig kipróbáltaktól, de a javítás alkalmazható rá, figyelmeztetés után az is feltelepíthető. Eltávolítás: Windows **Gépház → Alkalmazások** → „Huszár Games játékok – Windows 10/11 javítás”; ez az 1848 eredeti angol szövegeit és a Pro Libertate eredeti térképét is visszaállítja.
 
 ### Telepítés PowerShellből (haladóknak)
 
@@ -58,7 +83,7 @@ A `Horton-HuszarGame-Fixes.zip` kicsomagolása után, a játék mappáját megad
 powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Matrix Games\1848"
 ```
 
-Indítás: `1848_inditas.exe` (1848, nemzetközi kiadás), `1848_ablakos.exe` (1848, eredeti magyar kiadás), `Libertate_ablakos.exe` (Pro Libertate), `Hunyadi_ablakos.exe` (Hunyadi hadai).
+Indítás: `1848_inditas.exe` (1848, nemzetközi kiadás), `1848_ablakos.exe` (1848, eredeti magyar kiadás), `Libertate_ablakos.exe` (Pro Libertate), `Hunyadi_ablakos.exe` (Hunyadi hadai). A mentésszerkesztő is a csomagban van; a Halifax-javítást csak az ablakos telepítő tudja feltenni.
 
 ## Magyar fordítás
 
@@ -74,13 +99,15 @@ A fordítások a játék eredeti szövegein alapulnak, ezek a **Huszár Games** 
 - `src/d3drm/` – a Wine `d3drm` fordításához szükséges kiegészítők (LGPL-2.1)
 - `build.sh` – minden bináris fordítása MinGW-vel (Linux / WSL)
 - `src/telepito/` – ablakos telepítő (NSIS + C, MIT licenc)
+- `src/halifax/` – a Halifax-javítás (C, MIT licenc); a képek veszteségmentes módosításához a [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) könyvtárat használja
+- `src/szerkeszto/` – Pro Libertate mentésszerkesztő (C, MIT licenc)
 - `telepites.ps1` – parancssoros telepítő
 - `.github/workflows/release.yml` – automatikus build és kiadás tag-re
 
 ## Fordítás
 
 ```bash
-sudo apt install gcc-mingw-w64-i686 nsis git zip
+sudo apt install gcc-mingw-w64-i686 nsis git zip cmake make
 ./build.sh
 ```
 
@@ -94,6 +121,10 @@ Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing
 
 Hungarian translation of the English texts is included (our own work, based on the game's texts); Hussar Games' original Hungarian texts are not published until we receive permission and are taken from your own installation.
 
+**Optional extras for Pro Libertate** (since 0.5.0, not ticked by default in the installer):
+- **Halifax fix** – in the original American map Halifax is surrounded by sea and cannot be attacked. The fix adds a shore below the town so it can be captured from the sea. It changes four map files of your own installation; the originals are backed up and restored on uninstall.
+- **Saved game editor** (Hungarian interface) – change money, supplies, morale and army positions in your saved games. It backs up every save it overwrites.
+
 Download the original games (all freeware):
 - **1848** – Matrix Games / Battlefront edition, v1.3 (English; `1848.rar` containing `1848-Freedownload.exe`): <https://archive.org/details/1848_game>
 - **1848** – original Hungarian edition, v1.3 (`1848install13.exe`): <https://web.archive.org/web/20070815131229/http://www.48.sulinet.hu/install13/1848install13.exe>
@@ -104,6 +135,6 @@ Install: download **`Horton-HuszarGame-Fixes-Telepito.exe`** from **Releases** a
 
 Command line alternative: download `Horton-HuszarGame-Fixes.zip`, unpack it, run `telepites.ps1 -JatekMappa "<game folder>"` in PowerShell (the game is detected automatically), then start `1848_inditas.exe` (1848, international edition), `1848_ablakos.exe` (1848, original Hungarian edition), `Libertate_ablakos.exe` (Pro Libertate) or `Hunyadi_ablakos.exe` (Hunyadi hadai).
 
-Licenses: own code MIT; `d3drm.dll` LGPL-2.1 (Wine). The game itself belongs to its rights holders.
+Licenses: own code MIT; `d3drm.dll` LGPL-2.1 (Wine); libjpeg-turbo IJG/BSD licence (this software is based in part on the work of the Independent JPEG Group). The game itself belongs to its rights holders.
 
 *Made with the help of Claude (Anthropic).*

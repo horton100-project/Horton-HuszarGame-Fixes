@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds all binaries of the 1848 Windows 11 fix with MinGW (Linux or WSL).
-#   sudo apt install gcc-mingw-w64-i686 nsis git zip
+#   sudo apt install gcc-mingw-w64-i686 nsis git zip cmake make
 #   ./build.sh            -> dist/, Horton-HuszarGame-Fixes.zip and Horton-HuszarGame-Fixes-Telepito.exe
 #   VERZIO=0.4.0 ./build.sh   (otherwise taken from the git tag)
 set -euo pipefail
@@ -9,6 +9,7 @@ cd "$(dirname "$0")"
 CC=i686-w64-mingw32-gcc
 WINDRES=i686-w64-mingw32-windres
 WINE_COMMIT=2ec53b8025b1e2575fa0a7e48c5e5626eedff337   # Wine source used for d3drm.dll (LGPL-2.1)
+LJT=3.0.4                                              # libjpeg-turbo (IJG/BSD), a Halifax-javitashoz
 
 rm -rf build dist
 mkdir -p build dist
@@ -22,6 +23,26 @@ echo "== 1848_inditas.exe"
 ( cd src/launcher && $WINDRES res.rc -O coff -o ../../build/launcher_res.o )
 $CC -municode -mwindows -O2 -s -Wall -o dist/1848_inditas.exe \
     src/launcher/1848_inditas.c build/launcher_res.o -static-libgcc -lgdi32
+
+echo "== Pro Libertate mentesszerkeszto"
+( cd src/szerkeszto && $WINDRES szerk.rc -O coff -o ../../build/szerk_res.o )
+$CC -municode -mwindows -O2 -s -Wall -finput-charset=UTF-8 -o dist/Pro-Libertate-mentesszerkeszto.exe \
+    src/szerkeszto/szerk.c src/szerkeszto/mag.c build/szerk_res.o -static-libgcc \
+    -lcomctl32 -lcomdlg32 -lole32 -lshell32 -ladvapi32 -lgdi32 -luser32
+
+echo "== halifax.dll (libjpeg-turbo $LJT)"
+git clone -q --depth 1 --branch "$LJT" https://github.com/libjpeg-turbo/libjpeg-turbo.git build/ljt
+cat > build/mingw.cmake <<'VEGE'
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_SYSTEM_PROCESSOR i686)
+set(CMAKE_C_COMPILER i686-w64-mingw32-gcc)
+set(CMAKE_RC_COMPILER i686-w64-mingw32-windres)
+VEGE
+cmake -S build/ljt -B build/jpeg -DCMAKE_TOOLCHAIN_FILE="$PWD/build/mingw.cmake" -DCMAKE_INSTALL_PREFIX=/tmp/jpeg \
+    -DENABLE_SHARED=0 -DWITH_SIMD=0 -DWITH_TURBOJPEG=0 -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build build/jpeg --target jpeg-static -j2 >/dev/null
+$CC -shared -O2 -s -Wall -Ibuild/ljt -Ibuild/jpeg -o build/halifax.dll src/halifax/halifax.c src/halifax/halifax.def \
+    build/jpeg/libjpeg.a -Wl,--enable-stdcall-fixup -static-libgcc -ladvapi32 -lkernel32
 
 echo "== d3drm.dll (Wine $WINE_COMMIT)"
 git clone -q --filter=blob:none --no-checkout https://github.com/wine-mirror/wine.git build/wine
@@ -46,6 +67,8 @@ mkdir -p dist/nyelv/hu && cp -r nyelv/hu/Data dist/nyelv/hu/
 mkdir -p dist/licenses
 cp src/d3drm/COPYING.LIB dist/licenses/d3drm-LGPL-2.1.txt
 printf 'd3drm.dll: Wine project, LGPL-2.1, source: https://github.com/wine-mirror/wine/tree/%s/dlls/d3drm\nbuild script: build.sh in https://github.com/horton100-project/Horton-HuszarGame-Fixes\n' "$WINE_COMMIT" > dist/licenses/d3drm-SOURCE.txt
+cp build/ljt/LICENSE.md dist/licenses/libjpeg-turbo-LICENSE.md
+cp build/ljt/README.ijg dist/licenses/libjpeg-turbo-README.ijg
 ( cd dist && zip -qr ../Horton-HuszarGame-Fixes.zip . )
 
 echo "== telepito"
