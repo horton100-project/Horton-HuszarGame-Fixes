@@ -56,7 +56,7 @@ static int hun(MENTES *m, int *a, int n)
     if (n < 20000 || a[0] != 2) return M_NEM;
     m->fajta = 2; m->W = m->H = 0;
     for (S0 = 40; S0 < 400; S0++) {
-        if (a[S0] != 1 || a[S0 + 26] != 2) continue;
+        if (a[S0] < 1 || a[S0] > 2 || a[S0 + 26] < 1 || a[S0 + 26] > 2) continue;
         m->S[0] = S0; m->S[1] = S0 + 26; m->datum = S0 - 15;
         if (!retegek(m, S0 + 52 + 100)) continue;
         v = n - m->C - HUN_VEGE;
