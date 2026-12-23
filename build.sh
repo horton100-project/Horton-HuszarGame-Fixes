@@ -28,7 +28,7 @@ echo "== Huszar Games mentesszerkeszto"
 ( cd src/szerkeszto && $WINDRES szerk.rc -O coff -o ../../build/szerk_res.o )
 $CC -municode -mwindows -O2 -s -Wall -finput-charset=UTF-8 -o dist/Huszar-mentesszerkeszto.exe \
     src/szerkeszto/szerk.c src/szerkeszto/mag.c build/szerk_res.o -static-libgcc \
-    -lcomctl32 -lcomdlg32 -lole32 -lshell32 -ladvapi32 -lgdi32 -luser32
+    -lcomctl32 -lcomdlg32 -lole32 -lshell32 -ladvapi32 -lgdi32 -lgdiplus -luser32
 
 echo "== halifax.dll (libjpeg-turbo $LJT)"
 git clone -q --depth 1 --branch "$LJT" https://github.com/libjpeg-turbo/libjpeg-turbo.git build/ljt
