@@ -46,7 +46,7 @@ Külön ablakos program (**Huszár Games mentésszerkesztő**, `Huszar-mentessze
 | Seregek morálja, készenléte, tapasztalata, ellátmánya, teljes létszám | ✔ | ✔ | ✔ |
 | Pénz, újonc, befolyás, lelkesedés | csak lelkesedés | ✔ (és puska, ló, ágyú) | ✔ |
 | Térképes nézet, seregek áthelyezése | ✔ | ✔ | ✔ |
-| Új sereg, új egységek, sereg törlése | ✔ | ✔ | ✔ |
+| Új sereg, új egységek, tábornok cseréje, sereg törlése | ✔ | ✔ | ✔ |
 | Városok gazdája és készlete | – | ✔ | – |
 
 A játékokat magától megkeresi, a **Tallózás…** gombbal kézzel is megadható a játék mappája. Felülírás előtt mindig másolatot készít, az **Előző változat visszaállítása** gombbal lépésenként vissza lehet térni. Az 1848-nál az eredeti magyar és a nemzetközi kiadás mentéseit is ismeri, a Pro Libertaténál a v1.2, v1.50 és v1.70 mentéseit. Csata közben készült mentést nem nyit meg.
@@ -62,7 +62,8 @@ A játékokat magától megkeresi, a **Tallózás…** gombbal kézzel is megadh
 
 - A tábornokok listájában a játék névsorából azok szerepelnek, akik éppen nem vezetnek sereget. Külön jelzi, ha valaki az adott időpontban még nem érkezett meg, vagy már elesett; így is választható.
 - Az egységek fajtája azok közül választható, amelyek az adott oldalon a játék valamelyik hadjáratában előfordulnak, darabszámmal és létszámmal. A Pro Libertatéban és a Hunyadi hadaiban az új egységek a játék ezredkatalógusából kapnak nevet.
-- Az **Egységek hozzáadása…** egy meglévő sereget erősít meg, a **Sereg törlése** eltávolítja a kijelöltet. Várőrség nem törölhető.
+- A **Szerkesztés…** (vagy dupla kattintás a seregre) megnyitja a sereg egységlistáját: itt más tábornok állítható az élére, egységenként átírható a létszám, a morál, a készenlét, a tapasztalat és az ellátmány, és ki is vehető egy-egy egység.
+- Az **Egység hozzáadása…** egy meglévő sereget erősít meg, a **Törlés** eltávolítja a kijelölt sereget. Várőrség nem törölhető, és a parancsnoka nem cserélhető.
 - Egy seregben legfeljebb 40 egység lehet. A játékok oldalanként 250 sereget és 800 egységet bírnak el, a szerkesztő valamivel ez alatt megáll.
 - Saját nevű tábornok nem adható meg.
 
@@ -156,7 +157,7 @@ Hungarian translation of the English texts is included (our own work, based on t
 
 **Optional extras** (not ticked by default in the installer):
 - **Halifax fix** (Pro Libertate, since 0.5.0) – in the original American map Halifax is surrounded by sea and cannot be attacked. The fix adds a shore below the town so it can be captured from the sea. It changes four map files of your own installation; the originals are backed up and restored on uninstall.
-- **Hussar Games saved game editor** (Hungarian interface; all three games since 0.6.0) – change morale, readiness, experience, supply and strength of armies in your saved games, plus money and resources in Pro Libertate and Hunyadi hadai, and towns in Pro Libertate. Since 0.7.0 it shows the armies on the game's own map (read from your installation), where they can be moved with the mouse, and new armies can be created with any idle general of the game. It backs up every save it overwrites. Since 0.7.0 it can also edit the starting positions of the built-in campaigns of all three games and of your own Pro Libertate campaigns.
+- **Hussar Games saved game editor** (Hungarian interface; all three games since 0.6.0) – change morale, readiness, experience, supply and strength of armies in your saved games, plus money and resources in Pro Libertate and Hunyadi hadai, and towns in Pro Libertate. Since 0.7.0 it shows the armies on the game's own map (read from your installation), where they can be moved with the mouse, new armies can be created with any idle general of the game, and existing ones can be edited unit by unit or given to another general. It backs up every save it overwrites. Since 0.7.0 it can also edit the starting positions of the built-in campaigns of all three games and of your own Pro Libertate campaigns.
 
 Since 0.7.0 the installer also fixes the official **Pro Libertate v1.70 campaign editor** (`Libertate Editor.exe`, English interface) if it is in the game folder: a patched copy named `Kampanyszerkeszto_ablakos.exe` and a Start menu shortcut are created, the original file is left untouched.
 

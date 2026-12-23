@@ -285,3 +285,23 @@ int *m_torol(const MENTES *m, int o, int i, int *ujhossz)
     if (!lezar_uj(m, b, q)) { free(b); return NULL; }
     *ujhossz = q; return b;
 }
+int *m_atir(const MENTES *m, int o, int i, int tab, const int *rek, const char *ki, int *ujhossz)
+{
+    const FORMA *f = m->f; const int *a = m->a; int *b, *w, k, q, db = 0, marad = 0, szamol, p1 = m->U[o] + f->RU * m->NU[o]; MENTES u; SEREG s;
+    if (i < 0 || i >= m->NA[o]) return NULL;
+    m_sereg(m, o, i, &s);
+    for (k = 0; k < m->NU[o]; k++) if (a[m->U[o] + f->RU * k + f->u_sereg] == i + 1) { if (ki[k]) db++; else marad++; }
+    if (!marad || !(b = calloc(m->n, sizeof(int)))) return NULL;
+    szamol = m->jatek == J_1848 || (a[s.p + 11] + a[s.p + 12] + a[s.p + 13] > 0 && a[s.p + 11] == s.letsz[0] && a[s.p + 12] == s.letsz[1] && a[s.p + 13] == s.letsz[2]);
+    memcpy(b, a, m->U[o] * sizeof(int)); q = m->U[o];
+    for (k = 0; k < m->NU[o]; k++) {
+        int az = a[m->U[o] + f->RU * k + f->u_sereg] == i + 1; if (az && ki[k]) continue;
+        memcpy(b + q, (az ? rek : a + m->U[o]) + f->RU * k, f->RU * sizeof(int)); q += f->RU;
+    }
+    memcpy(b + q, a + p1, (m->n - p1) * sizeof(int)); q += m->n - p1; b[m->S[o] + 2] -= db;
+    if (m_ertelmez(&u, b, q) == M_NEM) { free(b); return NULL; }
+    if (tab != s.tab) { b[u.A[o] + f->RA * i + f->a_tab] = tab; if ((w = m_tiszt(&u, o, tab)) != NULL) w[0] = 1; }
+    osszeg_ir(&u, o, i, szamol);
+    if (!lezar_uj(m, b, q)) { free(b); return NULL; }
+    *ujhossz = q; return b;
+}

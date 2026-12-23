@@ -258,6 +258,9 @@ static LRESULT CALLBACK terkep_ablak(HWND w, UINT u, WPARAM p, LPARAM l)
     case WM_PAINT: { PAINTSTRUCT q; HDC d = BeginPaint(w, &q), k; RECT r; HBITMAP z; HGDIOBJ e; GetClientRect(w, &r); k = CreateCompatibleDC(d); z = CreateCompatibleBitmap(d, r.right, r.bottom); e = SelectObject(k, z);
         if (gVan) terkep_fest(k, r.right, r.bottom); else FillRect(k, &r, GetStockObject(DKGRAY_BRUSH));
         BitBlt(d, 0, 0, r.right, r.bottom, k, 0, 0, SRCCOPY); SelectObject(k, e); DeleteObject(z); DeleteDC(k); EndPaint(w, &q); return 0; }
+    case WM_LBUTTONDBLCLK:                 /* a kijelolt sereg szerkesztese */
+        if (gVan && !gUjMod && gKo >= 0 && px_mezo((gOx + x) << gZ, (gOy + y) << gZ, &a, &b)) { m_sereg(&m, gKo, gKi, &s); if (s.x == a && s.y == b) { PostMessageW(gW, WM_COMMAND, K_SZERKSER, 0); return 0; } }
+        /* fallthrough */
     case WM_LBUTTONDOWN:
         SetFocus(w); if (!gVan) return 0;
         if (gUjMod) { if (px_mezo((gOx + x) << gZ, (gOy + y) << gZ, &a, &b)) uj_sereg_ide(a, b); return 0; }

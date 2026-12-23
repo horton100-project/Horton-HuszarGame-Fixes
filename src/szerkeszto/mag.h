@@ -24,6 +24,9 @@ enum { U_OK, U_NINCSMINTA, U_SOKSEREG, U_SOKEGYSEG, U_HIBA };
 /* uj, felszabaditando tomb: az o oldal i. seregehez (i < 0: uj sereg a tab tabornokkal az x;y mezon) egysegeket ad */
 int *m_bovit(const MENTES *m, int o, int i, int tab, int x, int y, const UJEGYSEG *e, int n, const int ert[4] /* moral, keszenlet, tapasztalat, ellatmany */, const EZRED *kat, int katdb, int *ujhossz, int *hiba);
 int *m_torol(const MENTES *m, int o, int i, int *ujhossz);
+/* az i. sereg egysegeit lecsereli: ki[k] != 0 a kihagyando egyseg (k: az oldal egysegeinek sorszama), rek az oldal
+   osszes egysegrekordja atirva; tab: az uj tabornok, vagy a regi */
+int *m_atir(const MENTES *m, int o, int i, int tab, const int *rek, const char *ki, int *ujhossz);
 int  m_teljes(const MENTES *m, int o, int tipus);      /* a tipus teljes letszama az oldal egysegei alapjan; 0: nincs ilyen egyseg */
 int *m_tiszt(const MENTES *m, int o, int tab);         /* a tabornok sajat rekordja (elso szam: 1 elerheto), vagy NULL */
 int  m_ertelmez(MENTES *m, int *a, int n);           /* a tombot nem masolja; barmelyik jatek mentese */
