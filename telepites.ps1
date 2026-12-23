@@ -9,7 +9,8 @@
 # keszit egy javitott masolatot (1848_ablakos.exe / Libertate_ablakos.exe / Hunyadi_ablakos.exe),
 # az eredetihez nem nyul.
 param(
-    [string]$JatekMappa = "C:\Matrix Games\1848"
+    [string]$JatekMappa = "C:\Matrix Games\1848",
+    [switch]$ToborzasSeregbe      # Pro Libertate: toborzas meglevo seregbe / recruit into existing armies
 )
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -92,6 +93,15 @@ if ($nemzetkozi) { $fajlok += '1848_inditas.exe' }
 foreach ($f in $fajlok) {
     Copy-Item -Force (Join-Path $here $f) (Join-Path $JatekMappa $f)
     Say "Bemasolva: $f" "Copied: $f"
+}
+
+# --- Pro Libertate: toborzas meglevo seregbe (a v1848fx.dll olvassa) / recruit into existing armies ---
+if ($jatek -eq 'ProLibertate') {
+    $ini = Join-Path $JatekMappa 'Horton-javitas.ini'
+    if ($ToborzasSeregbe) {
+        [System.IO.File]::WriteAllText($ini, "[ProLibertate]`r`nToborzasSeregbe=1`r`n", $ascii)
+        Say "Bekapcsolva: toborzas meglevo seregbe" "Enabled: recruit into existing armies"
+    } elseif (Test-Path $ini) { Remove-Item -Force $ini }
 }
 
 # --- magyar forditas / Hungarian translation ---

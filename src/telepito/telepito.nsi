@@ -18,6 +18,7 @@ Unicode true
 !define REGUN   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NEV}"
 !define REG     "Software\${NEV}"
 !define MENU    "$SMPROGRAMS\Huszár Games javítás"
+!define JAVINI   "Horton-javitas.ini"
 !define SZERK   "Huszar-mentesszerkeszto.exe"
 !define SZERKLNK "Huszár Games mentésszerkesztő.lnk"
 ; a 0.5.0 Pro Libertate mentesszerkesztoje: frissiteskor es eltavolitaskor torolni kell
@@ -77,8 +78,10 @@ Var hBetu
 Var HalKell
 Var HalAllapot                    ; 0 nincs, 1 eredeti terkep, 2 mar javitott, 3 mas terkep, 4 felig
 Var SzerkKell
+Var TobKell                       ; Pro Libertate: toborzas meglevo seregbe (Horton-javitas.ini a jatek mappajaban)
 Var hHal
 Var hSzerk
+Var hTob
 Var KiegKesz
 
 ; ---------------------------------------------------------------- oldalak
@@ -155,6 +158,8 @@ ${Szoveg} k_hal "Halifax-javítás (Pro Libertate)" "Halifax fix (Pro Libertate)
 ${Szoveg} k_hal_l "Az amerikai térképen Halifaxet az eredeti játékban nem lehet megtámadni, mert minden oldalról tenger veszi körül. Ez a javítás partot tesz alá, így a város tenger felől elfoglalható. A játék négy térképfájlját módosítja, az eredetikről másolat készül." "In the original game Halifax cannot be attacked because it is surrounded by sea. This fix adds a shore below it, so the town can be captured from the sea. It modifies four map files of the game; the originals are backed up."
 ${Szoveg} k_hal_mas "Ennél a játéknál nem telepíthető: a térképfájljai eltérnek az eredetitől." "Not available for this game: its map files differ from the originals."
 ${Szoveg} k_hal_nincs "Csak a Pro Libertatéhoz: ha azt is javítod, az előző oldalon jelöld be." "Pro Libertate only: tick it on the previous page if you want to fix it too."
+${Szoveg} k_tob "Toborzás meglévő seregbe (Pro Libertate)" "Recruit into existing armies (Pro Libertate)"
+${Szoveg} k_tob_l "Az eredeti játékban a toborzott egységekből mindig új sereg lesz, amit utána össze kell vonni. Ezzel a játék megkérdezi, melyik ott álló seregbe kerüljenek, vagy legyen belőlük új." "In the original game recruited units always form a new army that has to be merged by hand. With this the game asks which army in the town they should join, or whether to form a new one."
 ${Szoveg} k_szerk "Huszár Games mentésszerkesztő" "Hussar Games saved game editor"
 ${Szoveg} k_szerk_l "Külön program az 1848, a Pro Libertate és a Hunyadi hadai mentéseihez és hadjárataihoz: morált, készenlétet, ellátmányt, létszámot, a Pro Libertatéban és a Hunyadi hadaiban pénzt is adhatsz. A játék térképén seregeket helyezhetsz át és vehetsz fel. Az átírt fájlról mindig másolat készül." "A separate program (in Hungarian) for the saved games and campaigns of 1848, Pro Libertate and Hunyadi hadai: change morale, readiness, supply and strength, and money in Pro Libertate and Hunyadi hadai, and move or add armies on the map. It always backs up the file it overwrites."
 ${Szoveg} h_hal "Nem sikerült módosítani a Pro Libertate térképét. Ha fut a játék, lépj ki belőle, és próbáld újra. A „Mégse” gombbal a Halifax-javítás kimarad, a többi települ.$\r$\n$\r$\nHibakód:" "The Pro Libertate map could not be changed. If the game is running, close it and try again. Cancel skips the Halifax fix and installs the rest.$\r$\n$\r$\nError code:"
@@ -222,11 +227,16 @@ Function .onInit
   ${If} ${Silent}
     Call Kereses
     Call KiegAlap
-    ${GetParameters} $0                     ; csendes telepiteshez: /HALIFAX=1 /SZERKESZTO=1 (vagy 0)
+    ${GetParameters} $0                     ; csendes telepiteshez: /HALIFAX=1 /TOBORZAS=1 /SZERKESZTO=1 (vagy 0)
     ClearErrors
     ${GetOptions} $0 "/HALIFAX=" $1
     ${IfNot} ${Errors}
       StrCpy $HalKell $1
+    ${EndIf}
+    ClearErrors
+    ${GetOptions} $0 "/TOBORZAS=" $1
+    ${IfNot} ${Errors}
+      StrCpy $TobKell $1
     ${EndIf}
     ClearErrors
     ${GetOptions} $0 "/SZERKESZTO=" $1
@@ -417,6 +427,13 @@ Function KiegAlap
   ${OrIf} $HalAllapot = 4
     StrCpy $HalKell ${BST_CHECKED}
   ${EndIf}
+  StrCpy $TobKell ${BST_UNCHECKED}
+  ${If} $Kell1 = ${BST_CHECKED}
+    ReadINIStr $0 "$Mappa1\${JAVINI}" "ProLibertate" "ToborzasSeregbe"
+    ${If} $0 == "1"
+      StrCpy $TobKell ${BST_CHECKED}
+    ${EndIf}
+  ${EndIf}
   StrCpy $SzerkKell ${BST_UNCHECKED}
   ${If} ${FileExists} "$INSTDIR\${SZERK}"
   ${OrIf} ${FileExists} "$INSTDIR\${SZERK_REGI}"
@@ -430,6 +447,7 @@ Function KiegOldal
   ${AndIf} $Kell1 <> ${BST_CHECKED}
   ${AndIf} $Kell2 <> ${BST_CHECKED}
     StrCpy $HalKell ${BST_UNCHECKED}
+    StrCpy $TobKell ${BST_UNCHECKED}
     StrCpy $SzerkKell ${BST_UNCHECKED}
     ${If} ${FileExists} "$INSTDIR\${SZERK}"      ; amit nem kerdezunk meg, azt nem is tavolitjuk el
     ${OrIf} ${FileExists} "$INSTDIR\${SZERK_REGI}"
@@ -448,11 +466,11 @@ Function KiegOldal
   ${If} $0 == error
     Abort
   ${EndIf}
-  ${NSD_CreateCheckbox} 0 2u 100% 11u "$(k_hal)"
+  ${NSD_CreateCheckbox} 0 0u 100% 11u "$(k_hal)"
   Pop $hHal
   SendMessage $hHal ${WM_SETFONT} $hBetu 1
   ${NSD_SetState} $hHal $HalKell
-  ${NSD_CreateLabel} 12u 15u 285u 42u "$(k_hal_l)"
+  ${NSD_CreateLabel} 12u 11u 288u 34u "$(k_hal_l)"
   Pop $1
   ${If} $Kell1 <> ${BST_CHECKED}
     ${NSD_SetState} $hHal ${BST_UNCHECKED}
@@ -464,16 +482,28 @@ Function KiegOldal
     EnableWindow $hHal 0
     ${NSD_SetText} $1 "$(k_hal_mas)"
   ${EndIf}
-  ${NSD_CreateCheckbox} 0 66u 100% 11u "$(k_szerk)"
+  ${NSD_CreateCheckbox} 0 48u 100% 11u "$(k_tob)"
+  Pop $hTob
+  SendMessage $hTob ${WM_SETFONT} $hBetu 1
+  ${NSD_SetState} $hTob $TobKell
+  ${NSD_CreateLabel} 12u 59u 288u 26u "$(k_tob_l)"
+  Pop $1
+  ${If} $Kell1 <> ${BST_CHECKED}
+    ${NSD_SetState} $hTob ${BST_UNCHECKED}
+    EnableWindow $hTob 0
+    ${NSD_SetText} $1 "$(k_hal_nincs)"
+  ${EndIf}
+  ${NSD_CreateCheckbox} 0 88u 100% 11u "$(k_szerk)"
   Pop $hSzerk
   SendMessage $hSzerk ${WM_SETFONT} $hBetu 1
   ${NSD_SetState} $hSzerk $SzerkKell
-  ${NSD_CreateLabel} 12u 79u 285u 34u "$(k_szerk_l)"
+  ${NSD_CreateLabel} 12u 99u 288u 41u "$(k_szerk_l)"
   Pop $1
   nsDialogs::Show
 FunctionEnd
 Function KiegTovabb
   ${NSD_GetState} $hHal $HalKell
+  ${NSD_GetState} $hTob $TobKell
   ${NSD_GetState} $hSzerk $SzerkKell
 FunctionEnd
 
@@ -537,6 +567,14 @@ Function Kiegeszitok
         MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(h_halv)" /SD IDCANCEL IDRETRY +2
         ${ExitDo}
       ${Loop}
+    ${EndIf}
+  ${EndIf}
+  ${If} $Kell1 = ${BST_CHECKED}               ; a v1848fx.dll ezt olvassa indulaskor
+    ${If} $TobKell = 1
+      WriteINIStr "$Mappa1\${JAVINI}" "ProLibertate" "ToborzasSeregbe" "1"
+      FlushINI "$Mappa1\${JAVINI}"
+    ${Else}
+      Delete "$Mappa1\${JAVINI}"
     ${EndIf}
   ${EndIf}
   SetOutPath "$INSTDIR"
@@ -709,6 +747,7 @@ FunctionEnd
     Delete "$Mappa${N}\d3drm.dll"
     Rename "$Mappa${N}\d3drm.dll.eredeti" "$Mappa${N}\d3drm.dll"
     !if ${N} == 1
+      Delete "$Mappa1\${JAVINI}"
       Delete "$Mappa1\${KAMPSZERK}"
       Delete "${MENU}\$(kampszerk).lnk"
     !endif

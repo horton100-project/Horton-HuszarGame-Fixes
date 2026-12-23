@@ -25,7 +25,7 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre oszto
 
 ## Kiegészítők
 
-A telepítő „Kiegészítők” oldalán két dolog választható. Egyik sem szükséges a játékhoz, alapból nincsenek bejelölve. A Halifax-javítás csak a Pro Libertatéhoz tartozik, a mentésszerkesztő (a 0.6.0-s verziótól) mindhárom játékhoz.
+A telepítő „Kiegészítők” oldalán három dolog választható. Egyik sem szükséges a játékhoz, alapból nincsenek bejelölve. A Halifax-javítás és a toborzás meglévő seregbe csak a Pro Libertatéhoz tartozik, a mentésszerkesztő (a 0.6.0-s verziótól) mindhárom játékhoz.
 
 ### Halifax-javítás
 
@@ -36,6 +36,17 @@ Az eredeti játék amerikai térképén Halifaxet nem lehet megtámadni, mert mi
 - A játék négy térképfájlját módosítja (`DXG\palya30.jpg`, `palya31.jpg`, `palya32.jpg` és `Data\Terep3.dat`). Az eredetiekről másolat készül a játék `Halifax-mentes` mappájába. Ha a térképfájlok eltérnek az eredetitől, a telepítő nem nyúl hozzájuk.
 - **Visszavonás:** futtasd újra a telepítőt, és vedd ki a pipát, vagy távolítsd el a javítást. Mindkét esetben az eredeti térkép áll vissza.
 - **Mennyire kipróbált?** Gépi ellenféllel 67 héten át hiba nélkül futott. Halifax ostroma, vagyis hogy az angolok visszatámadják a várost, a próbák alatt nem fordult elő. Ha ilyet látsz, vagy hibát találsz, írd meg az [Issues](https://github.com/horton100-project/Horton-HuszarGame-Fixes/issues) oldalon.
+
+### Toborzás meglévő seregbe (Pro Libertate)
+
+Az eredeti játékban a toborzott egységekből mindig új sereg lesz saját tábornokkal, amit utána a Hadszervezésben kell összevonni a régivel. A 0.8.0-s verziótól ez választható: ha a városban saját sereg áll, az első egység toborzásakor a játék megkérdezi, **melyik seregbe kerüljön**. Választható bármelyik ott álló sereg vagy az **Új sereg**.
+
+- A választás addig érvényes, amíg a toborzó ablak nyitva van; a következő megnyitáskor újra kérdez.
+- Az egységek ára ugyanannyi, mint eddig. Az újoncok kevés tapasztalattal és alacsony készenléttel érkeznek, ezért lehúzzák a sereg átlagát. Ha előbb külön képeznéd ki őket, válaszd az új sereget.
+- 50 egységnél nagyobbra így nem tölthető fel egy sereg, ez a játék saját határa.
+- Meglévő seregnél a toborzó ablak **Csere** gombja nem használható, ott a Hadszervezésben cserélhető a tábornok.
+- Hálózati játékban nem működik, ott marad az eredeti toborzás.
+- A megkezdett játékokban is működik, mindhárom verzióban (v1.2, v1.50, v1.70). **Kikapcsolás:** futtasd újra a telepítőt, és vedd ki a pipát.
 
 ### Mentésszerkesztő
 
@@ -117,7 +128,7 @@ A `Horton-HuszarGame-Fixes.zip` kicsomagolása után, a játék mappáját megad
 powershell -ExecutionPolicy Bypass -File .\telepites.ps1 -JatekMappa "C:\Matrix Games\1848"
 ```
 
-Indítás: `1848_inditas.exe` (1848, nemzetközi kiadás), `1848_ablakos.exe` (1848, eredeti magyar kiadás), `Libertate_ablakos.exe` (Pro Libertate), `Hunyadi_ablakos.exe` (Hunyadi hadai). A Pro Libertate v1.70 kampányszerkesztőjéből `Kampanyszerkeszto_ablakos.exe` készül. A mentésszerkesztő is a csomagban van; a Halifax-javítást csak az ablakos telepítő tudja feltenni.
+Indítás: `1848_inditas.exe` (1848, nemzetközi kiadás), `1848_ablakos.exe` (1848, eredeti magyar kiadás), `Libertate_ablakos.exe` (Pro Libertate), `Hunyadi_ablakos.exe` (Hunyadi hadai). A Pro Libertate v1.70 kampányszerkesztőjéből `Kampanyszerkeszto_ablakos.exe` készül. A mentésszerkesztő is a csomagban van; a Halifax-javítást csak az ablakos telepítő tudja feltenni. A toborzás meglévő seregbe a `-ToborzasSeregbe` kapcsolóval kérhető.
 
 ## Magyar fordítás
 
@@ -127,7 +138,7 @@ A fordítások a játék eredeti szövegein alapulnak, ezek a **Huszár Games** 
 
 ## Felépítés
 
-- `src/v1848fx/` – a javító DLL (C, MIT licenc): monitor- és ablakkezelés, térkép-nézet mérete, átlátszóság, magyar szövegek
+- `src/v1848fx/` – a javító DLL (C, MIT licenc): monitor- és ablakkezelés, térkép-nézet mérete, átlátszóság, magyar szövegek, a Pro Libertate toborzása meglévő seregbe (`toborzas.h`)
 - `src/launcher/` – nyelvválasztó indító (C, MIT licenc)
 - `nyelv/hu/` – saját magyar fordítások (a játék szövegei alapján)
 - `src/d3drm/` – a Wine `d3drm` fordításához szükséges kiegészítők (LGPL-2.1)
@@ -157,6 +168,7 @@ Hungarian translation of the English texts is included (our own work, based on t
 
 **Optional extras** (not ticked by default in the installer):
 - **Halifax fix** (Pro Libertate, since 0.5.0) – in the original American map Halifax is surrounded by sea and cannot be attacked. The fix adds a shore below the town so it can be captured from the sea. It changes four map files of your own installation; the originals are backed up and restored on uninstall.
+- **Recruit into existing armies** (Pro Libertate, since 0.8.0) – in the original game recruited units always form a new army that has to be merged by hand. With this extra the game asks which of your armies in the town they should join, or whether to form a new one. Not available in network games. Command line: `-ToborzasSeregbe`.
 - **Hussar Games saved game editor** (Hungarian interface; all three games since 0.6.0) – change morale, readiness, experience, supply and strength of armies in your saved games, plus money and resources in Pro Libertate and Hunyadi hadai, and towns in Pro Libertate. Since 0.7.0 it shows the armies on the game's own map (read from your installation), where they can be moved with the mouse, new armies can be created with any idle general of the game, and existing ones can be edited unit by unit or given to another general. It backs up every save it overwrites. Since 0.7.0 it can also edit the starting positions of the built-in campaigns of all three games and of your own Pro Libertate campaigns.
 
 Since 0.7.0 the installer also fixes the official **Pro Libertate v1.70 campaign editor** (`Libertate Editor.exe`, English interface) if it is in the game folder: a patched copy named `Kampanyszerkeszto_ablakos.exe` and a Start menu shortcut are created, the original file is left untouched.

@@ -17,7 +17,7 @@ mkdir -p build dist
 echo "== v1848fx.dll"
 $CC -shared -O2 -s -Wall -Wno-unused-variable -Wno-unused-but-set-variable \
     -o dist/v1848fx.dll src/v1848fx/v1848fx.c src/v1848fx/v1848fx.def \
-    -static-libgcc -lkernel32 -luser32 -ldxguid -luuid
+    -static-libgcc -lkernel32 -luser32 -lgdi32 -ldxguid -luuid
 
 echo "== 1848_inditas.exe"
 ( cd src/launcher && $WINDRES res.rc -O coff -o ../../build/launcher_res.o )

@@ -12,6 +12,7 @@
  *  - stretches the game window to the full primary monitor and adjusts the
  *    game's internal resolution values accordingly
  *  - fixes colour-key transparency of 16-bit sprites on 32-bit surfaces
+ *  - optionally lets the player recruit into an existing army in Pro Libertate (toborzas.h)
  *  - replaces the few English strings left in the exe with Hungarian
  *    when the English gettext catalogue (locale\en) is not present
  *
@@ -626,6 +627,8 @@ static BOOL detect_unknown(BYTE *base, IMAGE_NT_HEADERS *nt)
     return TRUE;
 }
 
+#include "toborzas.h"
+
 static void patch_iat(void)
 {
     BYTE *base = (BYTE *)GetModuleHandleA(NULL);
@@ -639,6 +642,7 @@ static void patch_iat(void)
     if (*(DWORD_PTR *)(base + G->gsm) == 0) { G = NULL; return; }
     patch_slot(base, G->gsm, (void *)h_GetSystemMetrics, (void **)&o_GetSystemMetrics);
     patch_resolution(base);
+    toborzas_indul(G->size_of_image);
     patch_slot(base, G->lsa1, (void *)h_LoadStringA, (void **)&o_LoadStringA);
     patch_slot(base, G->lsa2, (void *)h_LoadStringA2, (void **)&o_LoadStringA2);
     patch_slot(base, G->lsw, (void *)h_LoadStringW, (void **)&o_LoadStringW);
