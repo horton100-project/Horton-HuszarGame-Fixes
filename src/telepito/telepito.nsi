@@ -38,14 +38,14 @@ Unicode true
 ${Using:StrFunc} StrLoc
 
 Name "$(cim)"
-Caption "$(cim) ${VERZIO}"
+Caption "$(cim) $(v_cim)"
 OutFile "${KI}"
 InstallDir "$PROGRAMFILES32\${NEV}"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 ManifestSupportedOS all
-BrandingText "${NEV} ${VERZIO}"
+BrandingText "${NEV} $(v_cim)"
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
 !pragma warning disable 6010 ; nem hasznalt StrFunc-valtozatok
@@ -118,7 +118,12 @@ Page custom KiegOldal KiegTovabb
 !define Szoveg "!insertmacro Szoveg"
 
 ${Szoveg} cim "Huszár Games játékok – Windows 10/11 javítás" "Hussar Games – Windows 10/11 fix"
-${Szoveg} udv_cim "Játsszunk újra!" "Let's play again!"
+!ifdef TESZT          ; meg ki nem adott valtozat
+  ${Szoveg} v_cim "${VERZIO} (teszt)" "${VERZIO} (test build)"
+!else
+  ${Szoveg} v_cim "${VERZIO}" "${VERZIO}"
+!endif
+${Szoveg} udv_cim "Játsszunk újra!$\r$\nVerzió: $(v_cim)" "Let's play again!$\r$\nVersion: $(v_cim)"
 ${Szoveg} udv_szoveg \
   "Ez a program Windows 10 és Windows 11 alatt is játszhatóvá teszi a Huszár Games ingyenes játékait:$\r$\n$\r$\n    •  1848$\r$\n    •  Pro Libertate$\r$\n    •  Hunyadi hadai$\r$\n$\r$\nA játékokat nem tartalmazza: előbb telepítsd az eredeti játékot, utána futtasd ezt.$\r$\n$\r$\nAz eredeti játékprogramot nem módosítja, hanem javított másolatot készít mellé. Később a Windows beállításaiban, az alkalmazások között eltávolítható.$\r$\n$\r$\nA „Tovább” gombra kattintva megkeresem a gépen a játékokat." \
   "This program makes the freeware games of Hussar Games playable on Windows 10 and Windows 11:$\r$\n$\r$\n    •  1848$\r$\n    •  Pro Libertate$\r$\n    •  Hunyadi hadai$\r$\n$\r$\nThe games are not included: install the original game first, then run this program.$\r$\n$\r$\nThe original game program is left untouched; a fixed copy is created next to it. You can uninstall the fix later in Windows Settings, under Apps.$\r$\n$\r$\nClick Next to search for the games on this computer."

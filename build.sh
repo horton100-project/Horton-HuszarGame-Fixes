@@ -2,7 +2,7 @@
 # Builds all binaries of the 1848 Windows 11 fix with MinGW (Linux or WSL).
 #   sudo apt install gcc-mingw-w64-i686 nsis git zip cmake make
 #   ./build.sh            -> dist/, Horton-HuszarGame-Fixes.zip and Horton-HuszarGame-Fixes-Telepito.exe
-#   VERZIO=0.4.0 ./build.sh   (otherwise taken from the git tag)
+#   VERZIO=0.4.0 ./build.sh   (otherwise taken from the git tag, or for test builds from kiadasok/)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -72,10 +72,16 @@ cp build/ljt/README.ijg dist/licenses/libjpeg-turbo-README.ijg
 ( cd dist && zip -qr ../Horton-HuszarGame-Fixes.zip . )
 
 echo "== telepito"
-VERZIO="${VERZIO:-${GITHUB_REF_NAME:-$(git describe --tags --abbrev=0 2>/dev/null || true)}}"
+VERZIO="${VERZIO:-${GITHUB_REF_NAME:-}}"
 VERZIO="${VERZIO#v}"
-[[ "$VERZIO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || VERZIO=0.0.0      # teszt build (nem tag)
+TESZT=()
+if ! [[ "$VERZIO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then          # nem kiadas: a legujabb kiadasi szoveg verzioja, "teszt" jelzessel
+    VERZIO="$(ls kiadasok | sed -n 's/^v\([0-9]*\.[0-9]*\.[0-9]*\)\.md$/\1/p' | sort -V | tail -1)"
+    VERZIO="${VERZIO:-0.0.0}"
+    TESZT=(-DTESZT)
+fi
+echo "verzio: $VERZIO ${TESZT[*]:+(teszt)}"
 $CC -shared -O2 -s -Wall -Wextra -o build/javito.dll src/telepito/javito.c src/telepito/javito.def \
     -Wl,--enable-stdcall-fixup -static-libgcc -ladvapi32 -lkernel32
-makensis -V2 -DVERZIO="$VERZIO" src/telepito/telepito.nsi
+makensis -V2 -DVERZIO="$VERZIO" ${TESZT[@]+"${TESZT[@]}"} src/telepito/telepito.nsi
 ls -la dist Horton-HuszarGame-Fixes.zip Horton-HuszarGame-Fixes-Telepito.exe

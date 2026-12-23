@@ -15,6 +15,12 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)
 
 if ($Verzio -notmatch '^v\d+\.\d+\.\d+$') { throw "A verzio formatuma: v0.1.0" }
+# elirt vagy regi verzioszam: a legujabb kiadasi szoveg (kiadasok\vX.Y.Z.md) mondja meg, mi kovetkezik
+$legujabb = Get-ChildItem kiadasok -Filter 'v*.md' | Where-Object { $_.BaseName -match '^v\d+\.\d+\.\d+$' } |
+    Sort-Object { [version]$_.BaseName.Substring(1) } | Select-Object -Last 1
+if ($legujabb -and [version]$Verzio.Substring(1) -lt [version]$legujabb.BaseName.Substring(1)) {
+    throw "A legujabb verzio $($legujabb.BaseName), te ezt irtad: $Verzio. Futtasd igy: -Verzio $($legujabb.BaseName)"
+}
 foreach ($t in 'git', 'gh') { if (-not (Get-Command $t -ErrorAction SilentlyContinue)) { throw "Hianyzik: $t" } }
 
 if (-not (Test-Path .git)) {
@@ -59,7 +65,7 @@ if ($CsakTeszt) {
     if ($LASTEXITCODE -ne 0) { throw "A csomag letoltese nem sikerult (halozati hiba?). Futtasd ujra ugyanezt a parancsot." }
     Expand-Archive -Force teszt\Horton-HuszarGame-Fixes.zip teszt\csomag
     Write-Host ""
-    Write-Host "Kesz. Az ablakos telepito: .\teszt\Horton-HuszarGame-Fixes-Telepito.exe"
+    Write-Host "Kesz ($Verzio, teszt). Az ablakos telepito: .\teszt\Horton-HuszarGame-Fixes-Telepito.exe"
     Write-Host "Vagy PowerShellbol, egy jatek-MASOLATON, pl.:"
     Write-Host '  powershell -ExecutionPolicy Bypass -File .\teszt\csomag\telepites.ps1 -JatekMappa "C:\Jatek-teszt\1848"'
     exit 0
