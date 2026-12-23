@@ -23,9 +23,9 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre oszto
 | Kék háttér az egységek körül (16 bites sprite-ok 32 bites felületen) | átlátszó szín (color key) javítása |
 | A magyar módban angolul maradt menüpontok és üzenetek | magyar szövegek, nyelvválasztó indító |
 
-## Kiegészítők a Pro Libertatéhoz
+## Kiegészítők
 
-A 0.5.0-s verziótól a telepítő „Kiegészítők” oldalán két dolog választható. Egyik sem szükséges a játékhoz, alapból nincsenek bejelölve.
+A telepítő „Kiegészítők” oldalán két dolog választható. Egyik sem szükséges a játékhoz, alapból nincsenek bejelölve. A Halifax-javítás csak a Pro Libertatéhoz tartozik, a mentésszerkesztő (a 0.6.0-s verziótól) mindhárom játékhoz.
 
 ### Halifax-javítás
 
@@ -39,14 +39,15 @@ Az eredeti játék amerikai térképén Halifaxet nem lehet megtámadni, mert mi
 
 ### Mentésszerkesztő
 
-Külön ablakos program (`Pro-Libertate-mentesszerkeszto.exe`), amellyel a kimentett játékokat lehet átírni, próbához vagy csak a játék kedvéért:
+Külön ablakos program (**Huszár Games mentésszerkesztő**, `Huszar-mentesszerkeszto.exe`), amellyel a kimentett játékokat lehet átírni, próbához vagy csak a játék kedvéért. A 0.6.0-s verziótól mindhárom játék mentéseit ismeri:
 
-- pénz, újonc, puska, ló, ágyú, befolyás és lelkesedés mindkét oldalon,
-- a seregek morálja, készenléte, tapasztalata, ellátmánya és létszáma,
-- seregek áthelyezése egy város mellé vagy egy megadott mezőre,
-- a városok gazdája és készlete.
+| | 1848 | Pro Libertate | Hunyadi hadai |
+|---|---|---|---|
+| Seregek morálja, készenléte, tapasztalata, ellátmánya, teljes létszám | ✔ | ✔ | ✔ |
+| Pénz, újonc, befolyás, lelkesedés | csak lelkesedés | ✔ (és puska, ló, ágyú) | ✔ |
+| Seregek áthelyezése, városok gazdája és készlete | – | ✔ | – |
 
-A játékot magától megkeresi. Felülírás előtt mindig másolatot készít, az **Előző változat visszaállítása** gombbal lépésenként vissza lehet térni. A v1.2, v1.50 és v1.70 mentéseit ismeri, a magyar és az amerikai hadjáratokét is; szerkesztett mentést játék közben a v1.70 amerikai hadjáratában próbáltam ki. Csata közben készült mentést nem nyit meg. Új sereget nem tud létrehozni.
+A játékokat magától megkeresi, a **Tallózás…** gombbal kézzel is megadható a játék mappája. Felülírás előtt mindig másolatot készít, az **Előző változat visszaállítása** gombbal lépésenként vissza lehet térni. Az 1848-nál az eredeti magyar és a nemzetközi kiadás mentéseit is ismeri, a Pro Libertaténál a v1.2, v1.50 és v1.70 mentéseit. Csata közben készült mentést nem nyit meg. Új sereget nem tud létrehozni.
 
 ## Támogatott kiadások és letöltésük
 
@@ -68,7 +69,7 @@ Ezekkel a kiadásokkal működik a javítás. Mindegyik játék ingyenes.
 ## Telepítés
 
 1. Telepítsd az eredeti játékot a fenti táblázatból.
-2. Töltsd le a **Releases** oldalról a legfrissebb **`Horton-HuszarGame-Fixes-Telepito.exe`**-t, és indítsd el. A telepítő megkeresi a játékokat; ha valamelyiket nem találja, a **Tallózás...** gombbal mutasd meg a mappáját. A Pro Libertatéhoz a következő oldalon választhatod ki a [kiegészítőket](#kiegészítők-a-pro-libertatéhoz).
+2. Töltsd le a **Releases** oldalról a legfrissebb **`Horton-HuszarGame-Fixes-Telepito.exe`**-t, és indítsd el. A telepítő megkeresi a játékokat; ha valamelyiket nem találja, a **Tallózás...** gombbal mutasd meg a mappáját. A következő oldalon választhatod ki a [kiegészítőket](#kiegészítők).
 3. Indítsd a játékot az új asztali parancsikonnal (vagy a Start menü „Huszár Games javítás” mappájából). Az 1848 nemzetközi kiadása indításkor megkérdezi a nyelvet.
 
 > **„A Windows megvédte a számítógépét”** – a telepítő nincs digitálisan aláírva, ezért a Windows SmartScreen figyelmeztethet. Ha innen, a Releases oldalról töltötted le: **További információ → Futtatás mindenképpen**.
@@ -100,7 +101,7 @@ A fordítások a játék eredeti szövegein alapulnak, ezek a **Huszár Games** 
 - `build.sh` – minden bináris fordítása MinGW-vel (Linux / WSL)
 - `src/telepito/` – ablakos telepítő (NSIS + C, MIT licenc)
 - `src/halifax/` – a Halifax-javítás (C, MIT licenc); a képek veszteségmentes módosításához a [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) könyvtárat használja
-- `src/szerkeszto/` – Pro Libertate mentésszerkesztő (C, MIT licenc)
+- `src/szerkeszto/` – Huszár Games mentésszerkesztő (C, MIT licenc)
 - `telepites.ps1` – parancssoros telepítő
 - `.github/workflows/release.yml` – automatikus build és kiadás tag-re
 
@@ -121,9 +122,9 @@ Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing
 
 Hungarian translation of the English texts is included (our own work, based on the game's texts); Hussar Games' original Hungarian texts are not published until we receive permission and are taken from your own installation.
 
-**Optional extras for Pro Libertate** (since 0.5.0, not ticked by default in the installer):
-- **Halifax fix** – in the original American map Halifax is surrounded by sea and cannot be attacked. The fix adds a shore below the town so it can be captured from the sea. It changes four map files of your own installation; the originals are backed up and restored on uninstall.
-- **Saved game editor** (Hungarian interface) – change money, supplies, morale and army positions in your saved games. It backs up every save it overwrites.
+**Optional extras** (not ticked by default in the installer):
+- **Halifax fix** (Pro Libertate, since 0.5.0) – in the original American map Halifax is surrounded by sea and cannot be attacked. The fix adds a shore below the town so it can be captured from the sea. It changes four map files of your own installation; the originals are backed up and restored on uninstall.
+- **Hussar Games saved game editor** (Hungarian interface; all three games since 0.6.0) – change morale, readiness, experience, supply and strength of armies in your saved games, plus money and resources in Pro Libertate and Hunyadi hadai, and army positions and towns in Pro Libertate. It backs up every save it overwrites.
 
 Download the original games (all freeware):
 - **1848** – Matrix Games / Battlefront edition, v1.3 (English; `1848.rar` containing `1848-Freedownload.exe`): <https://archive.org/details/1848_game>

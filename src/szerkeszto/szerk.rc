@@ -2,7 +2,7 @@
 IKON ICON "../telepito/ikon.ico"
 1 24 "szerk.manifest"
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
-{ BLOCK "StringFileInfo" { BLOCK "040e04b0" { VALUE "FileDescription", "Pro Libertate mentesszerkeszto" VALUE "ProductName", "Pro Libertate mentesszerkeszto" VALUE "FileVersion", "1.0.0" VALUE "LegalCopyright", "(c) 2026 Szilvasi David - MIT License" } }
+FILEVERSION 2,0,0,0
+PRODUCTVERSION 2,0,0,0
+{ BLOCK "StringFileInfo" { BLOCK "040e04b0" { VALUE "FileDescription", "Huszar Games mentesszerkeszto" VALUE "ProductName", "Huszar Games mentesszerkeszto" VALUE "FileVersion", "2.0.0" VALUE "LegalCopyright", "(c) 2026 Szilvasi David - MIT License" } }
  BLOCK "VarFileInfo" { VALUE "Translation", 0x40e, 0x4b0 } }

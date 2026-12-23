@@ -18,8 +18,11 @@ Unicode true
 !define REGUN   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NEV}"
 !define REG     "Software\${NEV}"
 !define MENU    "$SMPROGRAMS\Huszár Games javítás"
-!define SZERK   "Pro-Libertate-mentesszerkeszto.exe"
-!define SZERKLNK "Pro Libertate mentésszerkesztő.lnk"
+!define SZERK   "Huszar-mentesszerkeszto.exe"
+!define SZERKLNK "Huszár Games mentésszerkesztő.lnk"
+; a 0.5.0 Pro Libertate mentesszerkesztoje: frissiteskor es eltavolitaskor torolni kell
+!define SZERK_REGI    "Pro-Libertate-mentesszerkeszto.exe"
+!define SZERKLNK_REGI "Pro Libertate mentésszerkesztő.lnk"
 ; a kulon kiadott Halifax-proba (0.1.0, 0.2.0) nyomai, ezeket atveszi ez a telepito
 !define PREG    "Software\Horton-Halifax-javitas"
 !define PMENU   "$SMPROGRAMS\Pro Libertate Halifax-próba"
@@ -70,7 +73,7 @@ Var Kerestunk
 Var AsztalKell
 Var hAsztal
 Var hBetu
-; Pro Libertate kiegeszitok: Halifax-javitas es mentesszerkeszto
+; Kiegeszitok: Halifax-javitas (Pro Libertate) es mentesszerkeszto (mindegyik jatekhoz)
 Var HalKell
 Var HalAllapot                    ; 0 nincs, 1 eredeti terkep, 2 mar javitott, 3 mas terkep, 4 felig
 Var SzerkKell
@@ -145,13 +148,14 @@ ${Szoveg} ablakos "(Windows 11 javítás)" "(Windows 11 fix)"
 ${Szoveg} u_fut "Fut a játék. Lépj ki belőle, és próbáld újra." "The game is running. Close it and try again."
 ${Szoveg} u_nyelv "Az eredeti angol szövegeket nem sikerült visszaállítani. A mentésük itt marad:" "The original English texts could not be restored. The backup is kept here:"
 
-${Szoveg} k_cim "Pro Libertate – kiegészítők" "Pro Libertate – extras"
+${Szoveg} k_cim "Kiegészítők" "Extras"
 ${Szoveg} k_alcim "Ezek nem szükségesek a játékhoz, csak akkor jelöld be, ha szeretnéd." "These are optional. Tick them only if you want them."
-${Szoveg} k_hal "Halifax-javítás" "Halifax fix"
+${Szoveg} k_hal "Halifax-javítás (Pro Libertate)" "Halifax fix (Pro Libertate)"
 ${Szoveg} k_hal_l "Az amerikai térképen Halifaxet az eredeti játékban nem lehet megtámadni, mert minden oldalról tenger veszi körül. Ez a javítás partot tesz alá, így a város tenger felől elfoglalható. A játék négy térképfájlját módosítja, az eredetikről másolat készül." "In the original game Halifax cannot be attacked because it is surrounded by sea. This fix adds a shore below it, so the town can be captured from the sea. It modifies four map files of the game; the originals are backed up."
 ${Szoveg} k_hal_mas "Ennél a játéknál nem telepíthető: a térképfájljai eltérnek az eredetitől." "Not available for this game: its map files differ from the originals."
-${Szoveg} k_szerk "Mentésszerkesztő" "Saved game editor"
-${Szoveg} k_szerk_l "Külön program, amellyel a kimentett játékokban pénzt, készletet és morált adhatsz, vagy áthelyezheted a seregeket. Az átírt mentésről mindig másolat készül." "A separate program (in Hungarian) for changing money, supplies and morale or moving armies in your saved games. It always backs up the save it overwrites."
+${Szoveg} k_hal_nincs "Csak a Pro Libertatéhoz: ha azt is javítod, az előző oldalon jelöld be." "Pro Libertate only: tick it on the previous page if you want to fix it too."
+${Szoveg} k_szerk "Huszár Games mentésszerkesztő" "Hussar Games saved game editor"
+${Szoveg} k_szerk_l "Külön program az 1848, a Pro Libertate és a Hunyadi hadai mentéseihez: morált, készenlétet, ellátmányt, létszámot, a Pro Libertatéban és a Hunyadi hadaiban pénzt is adhatsz. Az átírt mentésről mindig másolat készül." "A separate program (in Hungarian) for the saved games of 1848, Pro Libertate and Hunyadi hadai: change morale, readiness, supply and strength, and money in Pro Libertate and Hunyadi hadai. It always backs up the save it overwrites."
 ${Szoveg} h_hal "Nem sikerült módosítani a Pro Libertate térképét. Ha fut a játék, lépj ki belőle, és próbáld újra. A „Mégse” gombbal a Halifax-javítás kimarad, a többi települ.$\r$\n$\r$\nHibakód:" "The Pro Libertate map could not be changed. If the game is running, close it and try again. Cancel skips the Halifax fix and installs the rest.$\r$\n$\r$\nError code:"
 ${Szoveg} h_halv "Nem sikerült visszaállítani a Pro Libertate eredeti térképét. Ha fut a játék, lépj ki belőle, és próbáld újra." "The original Pro Libertate map could not be restored. If the game is running, close it and try again."
 ${Szoveg} h_szerk "Fut a mentésszerkesztő. Zárd be, és próbáld újra." "The saved game editor is running. Close it and try again."
@@ -413,24 +417,28 @@ Function KiegAlap
   ${EndIf}
   StrCpy $SzerkKell ${BST_UNCHECKED}
   ${If} ${FileExists} "$INSTDIR\${SZERK}"
-  ${OrIf} ${FileExists} "${PDIR}\${SZERK}"
+  ${OrIf} ${FileExists} "$INSTDIR\${SZERK_REGI}"
+  ${OrIf} ${FileExists} "${PDIR}\${SZERK_REGI}"
     StrCpy $SzerkKell ${BST_CHECKED}
   ${EndIf}
 FunctionEnd
 
 Function KiegOldal
-  ${If} $Kell1 <> ${BST_CHECKED}
+  ${If} $Kell0 <> ${BST_CHECKED}
+  ${AndIf} $Kell1 <> ${BST_CHECKED}
+  ${AndIf} $Kell2 <> ${BST_CHECKED}
     StrCpy $HalKell ${BST_UNCHECKED}
     StrCpy $SzerkKell ${BST_UNCHECKED}
     ${If} ${FileExists} "$INSTDIR\${SZERK}"      ; amit nem kerdezunk meg, azt nem is tavolitjuk el
+    ${OrIf} ${FileExists} "$INSTDIR\${SZERK_REGI}"
       StrCpy $SzerkKell ${BST_CHECKED}
     ${EndIf}
     StrCpy $KiegKesz ""
     Abort
   ${EndIf}
-  ${If} $KiegKesz != $Mappa1
+  ${If} $KiegKesz != "$Kell1|$Mappa1"
     Call KiegAlap
-    StrCpy $KiegKesz $Mappa1
+    StrCpy $KiegKesz "$Kell1|$Mappa1"
   ${EndIf}
   !insertmacro MUI_HEADER_TEXT "$(k_cim)" "$(k_alcim)"
   nsDialogs::Create 1018
@@ -444,7 +452,11 @@ Function KiegOldal
   ${NSD_SetState} $hHal $HalKell
   ${NSD_CreateLabel} 12u 15u 285u 42u "$(k_hal_l)"
   Pop $1
-  ${If} $HalAllapot = 0
+  ${If} $Kell1 <> ${BST_CHECKED}
+    ${NSD_SetState} $hHal ${BST_UNCHECKED}
+    EnableWindow $hHal 0
+    ${NSD_SetText} $1 "$(k_hal_nincs)"
+  ${ElseIf} $HalAllapot = 0
   ${OrIf} $HalAllapot = 3
     ${NSD_SetState} $hHal ${BST_UNCHECKED}
     EnableWindow $hHal 0
@@ -477,11 +489,11 @@ Function ProbaAtvesz
     IntOp $R2 $R2 + 1
   ${Loop}
   ${If} ${FileExists} "${PDIR}\Eltavolitas.exe"
-    Delete "$DESKTOP\${SZERKLNK}"
+    Delete "$DESKTOP\${SZERKLNK_REGI}"
     Delete "${PMENU}\Mentésszerkesztő.lnk"
     RMDir "${PMENU}"
     Delete "${PDIR}\Pro-Libertate-mentesszerkeszto.html"
-    Delete "${PDIR}\${SZERK}"
+    Delete "${PDIR}\${SZERK_REGI}"
     Delete "${PDIR}\ikon.ico"
     Delete "${PDIR}\libjpeg-turbo-LICENSE.md"
     Delete "${PDIR}\README.ijg"
@@ -527,6 +539,9 @@ Function Kiegeszitok
   ${EndIf}
   SetOutPath "$INSTDIR"
   File "${DIST}/../build/halifax.dll"      ; az eltavolito ezzel allitja vissza a terkepet
+  Delete "$INSTDIR\${SZERK_REGI}"           ; a 0.5.0 Pro Libertate mentesszerkesztoje, ma mar Huszar Games mentesszerkeszto
+  Delete "${MENU}\${SZERKLNK_REGI}"
+  Delete "$DESKTOP\${SZERKLNK_REGI}"
   ${If} $SzerkKell = 1
     ${Do}
       ClearErrors
@@ -733,6 +748,9 @@ Section Uninstall
   Delete "$DESKTOP\${SZERKLNK}"
   Delete "${MENU}\${SZERKLNK}"
   Delete "$INSTDIR\${SZERK}"
+  Delete "$DESKTOP\${SZERKLNK_REGI}"
+  Delete "${MENU}\${SZERKLNK_REGI}"
+  Delete "$INSTDIR\${SZERK_REGI}"
   Delete "$INSTDIR\halifax.dll"
   DeleteRegKey HKCU "Software\Horton-Mentesszerkeszto"
   !insertmacro JatekEltavolit 0

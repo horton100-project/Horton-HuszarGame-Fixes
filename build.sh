@@ -24,9 +24,9 @@ echo "== 1848_inditas.exe"
 $CC -municode -mwindows -O2 -s -Wall -o dist/1848_inditas.exe \
     src/launcher/1848_inditas.c build/launcher_res.o -static-libgcc -lgdi32
 
-echo "== Pro Libertate mentesszerkeszto"
+echo "== Huszar Games mentesszerkeszto"
 ( cd src/szerkeszto && $WINDRES szerk.rc -O coff -o ../../build/szerk_res.o )
-$CC -municode -mwindows -O2 -s -Wall -finput-charset=UTF-8 -o dist/Pro-Libertate-mentesszerkeszto.exe \
+$CC -municode -mwindows -O2 -s -Wall -finput-charset=UTF-8 -o dist/Huszar-mentesszerkeszto.exe \
     src/szerkeszto/szerk.c src/szerkeszto/mag.c build/szerk_res.o -static-libgcc \
     -lcomctl32 -lcomdlg32 -lole32 -lshell32 -ladvapi32 -lgdi32 -luser32
 
