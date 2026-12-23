@@ -200,6 +200,10 @@ static void terkep_fest(HDC d, int W, int Hh)
         }
     }
     if (gZ < 3 && db) for (xx = 0; xx < m.W; xx++) for (yy = 0; yy < m.H; yy++) if (db[xx * m.H + yy] > 1) { KEP(xx, yy); if (BENT) { swprintf(b, 20, L"%d", db[xx * m.H + yy]); cimke(d, cx - (gZ == 0 ? S(26) : gZ == 1 ? S(19) : S(12)), cy - S(9), b, RGB(255, 255, 255), RGB(0, 0, 0)); } }
+    if (gUjMod && gEx >= 0) {              /* uj sereg helyenek kivalasztasa */
+        int h0 = m_mehet(&m, 0, -1, gEx, gEy, gTer[FX], var()), h1 = m_mehet(&m, 1, -1, gEx, gEy, gTer[FX], var()), jo = h0 == H_OK || h1 == H_OK; COLORREF c = jo ? RGB(30, 170, 60) : RGB(220, 30, 30);
+        KEP(gEx, gEy); hatszog(d, cx, cy, c, S(4)); cimke(d, cx, cy + S(14), jo ? L"új sereg ide" : mozgat_uzenet(h0), c, RGB(255, 255, 255));
+    }
     /* huzas kozben: hova kerulne, es lehet-e */
     if (gH.mod == 3 && gKo >= 0) {
         int h = m_mehet(&m, gKo, gKi, gH.hx, gH.hy, gTer[FX], var()); COLORREF c = h == H_OK ? RGB(30, 170, 60) : RGB(220, 30, 30);
@@ -256,6 +260,7 @@ static LRESULT CALLBACK terkep_ablak(HWND w, UINT u, WPARAM p, LPARAM l)
         BitBlt(d, 0, 0, r.right, r.bottom, k, 0, 0, SRCCOPY); SelectObject(k, e); DeleteObject(z); DeleteDC(k); EndPaint(w, &q); return 0; }
     case WM_LBUTTONDOWN:
         SetFocus(w); if (!gVan) return 0;
+        if (gUjMod) { if (px_mezo((gOx + x) << gZ, (gOy + y) << gZ, &a, &b)) uj_sereg_ide(a, b); return 0; }
         gH.x0 = x; gH.y0 = y; gH.ox = gOx; gH.oy = gOy; gH.mod = 1; SetCapture(w);
         if (px_mezo((gOx + x) << gZ, (gOy + y) << gZ, &a, &b)) {
             if (gKo >= 0) { m_sereg(&m, gKo, gKi, &s); if (s.x == a && s.y == b) { gH.mod = 2; return 0; } }       /* a mar kijelolt sereget fogtak meg */
@@ -288,6 +293,8 @@ static LRESULT CALLBACK terkep_ablak(HWND w, UINT u, WPARAM p, LPARAM l)
     case WM_CAPTURECHANGED: if (gH.mod) { gH.mod = 0; terkep_rajz(); } return 0;
     case WM_MOUSEWHEEL: { POINT q = { x, y }; ScreenToClient(w, &q); nagyit(gZ + (GET_WHEEL_DELTA_WPARAM(p) > 0 ? -1 : 1), q.x, q.y); return 0; }
     case WM_KEYDOWN:
+        if (p == VK_ESCAPE && gUjMod) { gUjMod = 0; allapot(1, L"Nem vettél fel új sereget."); terkep_rajz(); return 0; }
+        if (p == VK_DELETE) { PostMessageW(gW, WM_COMMAND, K_TORSEREG, 0); return 0; }
         a = S(80); if (p == VK_LEFT) gOx -= a; else if (p == VK_RIGHT) gOx += a; else if (p == VK_UP) gOy -= a; else if (p == VK_DOWN) gOy += a;
         else if (p == VK_ESCAPE && gH.mod == 3) { gH.mod = 0; ReleaseCapture(); } else break;
         terkep_hatar(); terkep_rajz(); return 0;

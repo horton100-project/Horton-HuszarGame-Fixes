@@ -18,7 +18,7 @@
 #define MAXM 1000
 
 enum { K_JATEK = 100, K_TALLOZ, K_MENTES, K_FRISS, K_FUL, K_SL, K_VL, K_MAX, K_MOR, K_KESZ, K_TAP, K_ELL, K_TELE, K_BEALL,
-       K_VAROS, K_MELLE, K_X, K_Y, K_IDE, K_HALIFAX, K_GAZDA, K_ATAD, K_KESZLET, K_KBEALL, K_MENT, K_MASKENT, K_VISSZA, K_ALLAPOT, K_INFO, K_RMENT, K_RKAMP, K_TERKEP, K_ZBE, K_ZKI, K_ORSEGEK, K_P = 200 };
+       K_VAROS, K_MELLE, K_X, K_Y, K_IDE, K_HALIFAX, K_GAZDA, K_ATAD, K_KESZLET, K_KBEALL, K_MENT, K_MASKENT, K_VISSZA, K_ALLAPOT, K_INFO, K_RMENT, K_RKAMP, K_TERKEP, K_ZBE, K_ZKI, K_ORSEGEK, K_UJSEREG, K_UJEGYS, K_TORSEREG, K_P = 200 };
 #define WM_JATEK (WM_APP + 1)
 #define WM_KESZ  (WM_APP + 2)
 
@@ -187,10 +187,12 @@ static void varosok_be(int f, const wchar_t *u, int db, int rek, int eleje)
 }
 /* mezonkent egy bajt: 4 magas hegy, 5 viz */
 static void terep_be(int f, const wchar_t *u, int mezok) { DWORD n; if ((gTer[f] = beolvas(u, &n)) != NULL && n != (DWORD)mezok + 1) { free(gTer[f]); gTer[f] = NULL; } }
+static void fajtak_be(const wchar_t *j);
 static void nevek_be(const wchar_t *j)
 {
     int f; wchar_t u[UT + 40];
     nevek_tisztit(); gK = fajta_mappa(j); if (gK < 0) gK = J_PL;
+    fajtak_be(j);
     if (gK == J_HUN) {                         /* egy hadszinter; a tabornoknev vezetek- es keresztnevlistaja */
         swprintf(u, UT + 40, L"%ls\\Data\\varnev2.dat", j); sorok(u, gVarosNev[0], 200);
         swprintf(u, UT + 40, L"%ls\\Data\\tab_nevek21.dat", j); sorok(u, gTabNev[0], 520);
@@ -292,6 +294,7 @@ static void kitolt(void)
     ComboBox_ResetContent(hw[K_GAZDA]); ComboBox_AddString(hw[K_GAZDA], oldal(0)); ComboBox_AddString(hw[K_GAZDA], oldal(1)); ComboBox_SetCurSel(hw[K_GAZDA], 0);
     gTolt = 0;
 }
+static int gUjMod;                         /* 1: a kovetkezo kattintas a terkepen az uj sereg helye */
 static void elrendez(int W, int Hh); static void terkep_be(void); static void terkep_rajz(void); static void terkep_kezdo(void); static void eredeti_tarol(void); static int gKo, gKi, gZ;
 #define SZINTEK 4
 static struct { int mod, x0, y0, ox, oy, hx, hy; } gH;    /* huzas a terkepen: 1 terkep, 2/4 sereg (meg nem mozdult), 3 sereg, 5 nem mozdithato */
@@ -302,6 +305,8 @@ static void latszik(void)
     for (k = K_SL; k <= K_KBEALL; k++) if (hw[k]) { int v = k == K_VL || k >= K_GAZDA; ShowWindow(hw[k], (k == K_SL ? f == 0 : v ? f == 2 : f < 2) ? SW_SHOW : SW_HIDE); EnableWindow(hw[k], gVan); }
     for (k = K_P + 60; k < K_P + 80; k++) if (hw[k]) ShowWindow(hw[k], (k >= K_P + 72 ? f == 2 : f < 2) ? SW_SHOW : SW_HIDE);
     { static const int mv[] = { K_P + 65, K_P + 66, K_P + 67, K_VAROS, K_MELLE, K_X, K_Y, K_IDE }; if (f == 1) for (k = 0; k < 8; k++) ShowWindow(hw[mv[k]], SW_HIDE); }      /* a terkepen egerrel megy */
+    for (k = K_UJSEREG; k <= K_TORSEREG; k++) { ShowWindow(hw[k], f < 2 ? SW_SHOW : SW_HIDE); EnableWindow(hw[k], gVan); }
+    if (f != 1) gUjMod = 0;
     for (k = K_TERKEP; k <= K_ORSEGEK; k++) { ShowWindow(hw[k], f == 1 ? SW_SHOW : SW_HIDE); EnableWindow(hw[k], gVan && !(k == K_ZBE && gZ == 0) && !(k == K_ZKI && gZ == SZINTEK - 1)); }
     for (k = K_P; k < K_P + 20; k++) if (hw[k]) EnableWindow(hw[k], gVan);
     for (k = 0; k < 7; k++) { int v = penz_van(k) ? SW_SHOW : SW_HIDE; ShowWindow(hw[K_P + 40 + k], v); ShowWindow(hw[K_P + k], v); ShowWindow(hw[K_P + 10 + k], v); }
@@ -317,7 +322,7 @@ static int szabad(void)             /* elveszhet-e a mostani modositas? */
     v = uzenet(MB_YESNOCANCEL | MB_ICONQUESTION, L"Módosítottál, de még nem mentetted el.\n\nElmentsem most?");
     return v == IDYES ? ment(gNyitva) : v == IDNO;
 }
-static void bezar(void) { gVan = gMod = 0; gKo = -1; gH.mod = 0; free(gA); gA = NULL; gNyitva[0] = 0; gTolt = 1; ListView_DeleteAllItems(hw[K_SL]); ListView_DeleteAllItems(hw[K_VL]); SetWindowTextW(hw[K_INFO], L""); gTolt = 0; cim(); latszik(); }
+static void bezar(void) { gVan = gMod = 0; gUjMod = 0; gKo = -1; gH.mod = 0; free(gA); gA = NULL; gNyitva[0] = 0; gTolt = 1; ListView_DeleteAllItems(hw[K_SL]); ListView_DeleteAllItems(hw[K_VL]); SetWindowTextW(hw[K_INFO], L""); gTolt = 0; cim(); latszik(); }
 static int nyit(const wchar_t *f)
 {
     DWORD n; int *a = beolvas(f, &n), r; MENTES u; const wchar_t *nv = wcsrchr(f, L'\\'); nv = nv ? nv + 1 : f;
@@ -496,7 +501,9 @@ static int CALLBACK rendez(LPARAM a, LPARAM b, LPARAM l)
     return r ? r * irany : (a > b) - (a < b);
 }
 
+static void uj_sereg_ide(int x, int y);
 #include "terkep.h"
+#include "ujsereg.h"
 
 /* ---------------------------------------------------------------- ablak */
 static HWND uj(int id, const wchar_t *o, const wchar_t *t, DWORD st, DWORD ex)
@@ -524,7 +531,7 @@ static void letrehoz(void)
     l = uj(K_VL, WC_LISTVIEWW, L"", WS_TABSTOP | LVS_REPORT | LVS_SHOWSELALWAYS, WS_EX_CLIENTEDGE); ListView_SetExtendedListViewStyle(l, LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_GRIDLINES);
     oszlop(l, 0, L"Város", 220, 0); oszlop(l, 1, L"Mező", 80, 0); oszlop(l, 2, L"Gazda", 140, 0); oszlop(l, 3, L"Készlet", 90, 1);
     { HWND t = uj(K_TERKEP, L"HortonTerkep", L"", WS_TABSTOP, WS_EX_CLIENTEDGE); (void)t; } GOMB(K_ZKI, L"–"); GOMB(K_ZBE, L"+"); uj(K_ORSEGEK, L"BUTTON", L"várőrségek is", WS_TABSTOP | BS_AUTOCHECKBOX, 0);
-    FELIRAT(K_P + 60, L"A kijelölt seregek feljavítása"); GOMB(K_MAX, L"Minden a legjobbra");
+    FELIRAT(K_P + 60, L"A kijelölt seregek feljavítása"); GOMB(K_MAX, L"Minden a legjobbra"); GOMB(K_UJSEREG, L"Új sereg…"); GOMB(K_UJEGYS, L"Egységek hozzáadása…"); GOMB(K_TORSEREG, L"Sereg törlése");
     FELIRAT(K_P + 61, L"Morál"); SZAM(K_MOR, 3); FELIRAT(K_P + 62, L"Készenlét"); SZAM(K_KESZ, 3); FELIRAT(K_P + 63, L"Tapasztalat"); SZAM(K_TAP, 3); FELIRAT(K_P + 64, L"Ellátmány"); SZAM(K_ELL, 3);
     uj(K_TELE, L"BUTTON", L"teljes létszám", WS_TABSTOP | BS_AUTOCHECKBOX, 0); GOMB(K_BEALL, L"Beállítás");
     FELIRAT(K_P + 65, L"A kijelölt sereg áthelyezése"); GOMB(K_HALIFAX, L"Halifax alá");
@@ -546,7 +553,7 @@ static void elrendez(int W, int Hh)
     bx = 296; tw = W - bx - 12; ty = 80; H(K_FUL, bx, ty, tw, Hh - ty - 56);
     y = Hh - 56 - (TabCtrl_GetCurSel(gFul) == 1 ? 68 : 142); H(K_SL, bx + 8, ty + 30, tw - 16, y - ty - 38); H(K_VL, bx + 8, ty + 30, tw - 16, Hh - 56 - 46 - ty - 38);
     H(K_TERKEP, bx + 8, ty + 30, tw - 16, y - ty - 38); H(K_ORSEGEK, W - 12 - 190, ty - 1, 108, 22); H(K_ZKI, W - 12 - 74, ty - 2, 34, 23); H(K_ZBE, W - 12 - 36, ty - 2, 34, 23);
-    H(K_P + 60, bx + 10, y, 190, 24); H(K_MAX, bx + 204, y - 1, 140, 26);
+    H(K_P + 60, bx + 10, y, 190, 24); H(K_MAX, bx + 204, y - 1, 126, 26); H(K_UJSEREG, bx + 346, y - 1, 84, 26); H(K_UJEGYS, bx + 436, y - 1, 146, 26); H(K_TORSEREG, bx + 588, y - 1, 98, 26);
     k = bx + 10; y += 32; H(K_P + 61, k, y, 40, 24); H(K_MOR, k + 40, y, 40, 24); H(K_P + 62, k + 92, y, 62, 24); H(K_KESZ, k + 154, y, 40, 24); H(K_P + 63, k + 206, y, 70, 24); H(K_TAP, k + 276, y, 40, 24); H(K_P + 64, k + 328, y, 62, 24); H(K_ELL, k + 390, y, 40, 24); H(K_TELE, k + 446, y, 106, 24); H(K_BEALL, k + 560, y - 1, 92, 26);
     y += 42; H(K_P + 65, k, y, 190, 24); H(K_HALIFAX, bx + 204, y - 1, 140, 26);
     y += 32; H(K_P + 66, k, y, 76, 24); H(K_VAROS, k + 76, y, 220, 500); H(K_MELLE, k + 302, y - 1, 92, 26); H(K_P + 67, k + 412, y, 78, 24); H(K_X, k + 490, y, 40, 24); H(K_Y, k + 534, y, 40, 24); H(K_IDE, k + 580, y - 1, 92, 26);
@@ -580,6 +587,9 @@ static void parancs(int id, int kod)
     case K_ZBE: nagyit_gomb(-1); break;
     case K_ZKI: nagyit_gomb(1); break;
     case K_ORSEGEK: terkep_rajz(); break;
+    case K_UJSEREG: if (gVan) { if (TabCtrl_GetCurSel(gFul) != 1) { TabCtrl_SetCurSel(gFul, 1); latszik(); terkep_kezdo(); } gUjMod = !gUjMod; allapot(1, gUjMod ? L"Kattints a térképen arra a mezőre, ahova az új sereg kerüljön." : L"Nem vettél fel új sereget."); terkep_rajz(); } break;
+    case K_UJEGYS: if (gVan) uj_egysegek(); break;
+    case K_TORSEREG: if (gVan) sereg_torol(); break;
     case K_TALLOZ: talloz(); break;
     case K_FRISS: { wchar_t f[UT]; wcscpy(f, gNyitva); if (gMod || f[0] == 0) lista(f[0] ? f : NULL); else { lista(f); if (letezik(f)) nyit(f); } if (!gVan) allapot(1, gKamp ? L"Válassz egy kampányt." : gMdb ? L"Válassz egy mentést." : L"Még nincs mentés."); else if (!gMod) allapot(1, L"A lista frissítve."); break; }
     case K_MAX: javit(100, 100, 100, 100, 1); break;
@@ -629,6 +639,7 @@ int WINAPI wWinMain(HINSTANCE i, HINSTANCE e, LPWSTR c, int s)
     SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, sizeof n, &n, 0); gF = CreateFontIndirectW(&n.lfMessageFont); n.lfMessageFont.lfWeight = FW_BOLD; gFv = CreateFontIndirectW(&n.lfMessageFont); gFt = gFv;
     o.lpfnWndProc = ablak; o.hInstance = i; o.hIcon = LoadIconW(i, L"IKON"); o.hIconSm = LoadImageW(i, L"IKON", IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0); o.hCursor = LoadCursorW(NULL, (LPCWSTR)IDC_ARROW); o.hbrBackground = GetSysColorBrush(COLOR_BTNFACE); o.lpszClassName = L"HortonMentes"; RegisterClassExW(&o);
     o.lpfnWndProc = terkep_ablak; o.hbrBackground = NULL; o.lpszClassName = L"HortonTerkep"; RegisterClassExW(&o);
+    o.lpfnWndProc = uj_ablak; o.hbrBackground = GetSysColorBrush(COLOR_BTNFACE); o.lpszClassName = L"HortonUjSereg"; RegisterClassExW(&o);
     CreateWindowExW(WS_EX_CONTROLPARENT, L"HortonMentes", NEV, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, 0, S(1290), GetSystemMetrics(SM_CYSCREEN) > S(860) ? S(800) : S(700), NULL, NULL, i, NULL);
     if (reg_olvas(HKEY_CURRENT_USER, REG_, L"Ablak", b) && swscanf(b, L"%ld %ld %ld %ld %d", &r.left, &r.top, &r.right, &r.bottom, &max) == 5 && MonitorFromRect(&r, MONITOR_DEFAULTTONULL)) SetWindowPos(gW, NULL, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER);
     ShowWindow(gW, max ? SW_SHOWMAXIMIZED : s); UpdateWindow(gW);

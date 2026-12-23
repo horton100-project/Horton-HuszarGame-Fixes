@@ -1,4 +1,5 @@
 #include <string.h>
+#include <stdlib.h>
 #include "mag.h"
 int m_osszeg(const MENTES *m) { long long s = 0; int i; for (i = 0; i < m->n - 3; i++) s += m->a[i]; return (int)((s - m->kihagy) % 2000); }
 void m_lezar(MENTES *m) { m->a[m->n - 3] = m_osszeg(m); }
@@ -91,7 +92,7 @@ int m_ertelmez(MENTES *m, int *a, int n)
 {
     int r, r2;
     memset(m, 0, sizeof *m); m->a = a; m->n = n;
-    m->f = &F_PL; m->jatek = J_PL; if ((r = pl(m, a, n)) == M_OK) return r;
+    m->f = &F_PL; m->jatek = J_PL; if ((r = pl(m, a, n)) == M_OK || r == M_OSSZEG) return r;
     m->f = &F_HUN; m->jatek = J_HUN; if ((r2 = hun(m, a, n)) != M_NEM) return r2;
     m->f = &F_1848; m->jatek = J_1848; if ((r2 = h48(m, a, n)) != M_NEM) return r2;
     return r;
@@ -197,4 +198,90 @@ int m_melle(const MENTES *m, int o, int i, int vx, int vy, const unsigned char *
         if (m_mehet(m, o, i, u, v, ter, var) == H_OK && !m_foglalt(m, u, v, m->A[o] + m->f->RA * i)) { *x = u; *y = v; return 1; }
     }
     return 0;
+}
+
+/* ---- uj seregek es egysegek, torles: az oldal tombjei egymas utan allnak, ezert uj tombot epitunk */
+int m_teljes(const MENTES *m, int o, int tipus)
+{
+    const FORMA *f = m->f; int k, t, leg = 0;
+    for (k = 0; k < m->NU[o]; k++) { const int *u = m->a + m->U[o] + f->RU * k; if (u[0] == tipus && u[f->u_letsz] > 0 && (t = teljes(m, u)) > leg) leg = t; }
+    for (k = 0; k < m->mintdb[o]; k++) { const int *u = m->mint[o] + f->RU * k; if (u[0] == tipus && u[f->u_letsz] > 0 && (t = teljes(m, u)) > leg) leg = t; }
+    return leg;
+}
+int *m_tiszt(const MENTES *m, int o, int tab)
+{
+    const FORMA *f = m->f; if (tab < 1 || tab > m->a[m->S[o] + 3]) return NULL;
+    return m->a + m->A[o] + f->RA * m->NA[o] + f->RG * (tab - 1);
+}
+/* a kesz tomb ellenorzo osszege; igaz, ha a jatek is el tudja olvasni */
+static int lezar_uj(const MENTES *m, int *b, int n) { MENTES u; int r = m_ertelmez(&u, b, n); if (r != M_OK && r != M_OSSZEG) return 0; u.kihagy = m->kihagy; m_lezar(&u); return m_ertelmez(&u, b, n) == M_OK && u.jatek == m->jatek; }
+static void osszeg_ir(MENTES *u, int o, int i, int kell) { SEREG s; int k; m_sereg(u, o, i, &s); u->a[s.p + 9] = s.db; if (kell) for (k = 0; k < 3; k++) u->a[s.p + 11 + k] = s.letsz[k]; }
+int *m_bovit(const MENTES *m, int o, int i, int tab, int x, int y, const UJEGYSEG *e, int n, const int ert[4], const EZRED *kat, int katdb, int *ujhossz, int *hiba)
+{
+    const FORMA *f = m->f; const int *a = m->a; int k, j, db = 0, uj = i < 0, p1, p2, q, *b, *w, szamol = 0; long tav, legk = 1L << 30; const int *ms = NULL; char *foglalt; MENTES u; SEREG s;
+    *hiba = U_HIBA;
+    for (k = 0; k < n; k++) db += e[k].db;
+    if (uj && m->NA[o] >= MAX_SEREG) { *hiba = U_SOKSEREG; return NULL; }
+    if (m->NU[o] + db > MAX_EGYSEG) { *hiba = U_SOKEGYSEG; return NULL; }
+    if (uj) {                                          /* minta: a legkozelebbi mozgo sereg (utanpotlas, mozgaspont) */
+        for (k = 0; k < m->NA[o]; k++) { m_sereg(m, o, k, &s); if (s.or || s.y < 0) continue; tav = (long)(s.x - x) * (s.x - x) + (long)(s.y - y) * (s.y - y); if (tav < legk) { legk = tav; ms = a + s.p; } }
+        if (!ms) { *hiba = U_NINCSMINTA; return NULL; }
+    }
+    b = calloc(m->n + db * f->RU + f->RA, sizeof(int)); foglalt = calloc(katdb + 1, 1); if (!b || !foglalt) { free(b); free(foglalt); return NULL; }
+    if (m->jatek != J_1848) for (j = 0; j < 2; j++) for (k = 0; k < m->NU[j]; k++) { int id = a[m->U[j] + f->RU * k + 29]; if (id >= 1 && id <= katdb) foglalt[id] = 1; }
+    p1 = m->U[o] + f->RU * m->NU[o]; p2 = m->A[o] + f->RA * m->NA[o];
+    memcpy(b, a, p1 * sizeof(int)); q = p1;
+    for (k = 0; k < n; k++) {
+        const int *mu = NULL; int sorsz = 0, t = m_teljes(m, o, e[k].tipus);
+        for (j = 0; j < m->NU[o]; j++) { const int *v = a + m->U[o] + f->RU * j; if (v[0] != e[k].tipus) continue; if (v[2] > sorsz) sorsz = v[2]; if (!mu || (mu[7] != e[k].nemzet && v[7] == e[k].nemzet)) mu = v; }
+        if (!mu || mu[7] != e[k].nemzet) for (j = 0; j < m->mintdb[o]; j++) { const int *v = m->mint[o] + f->RU * j; if (v[0] == e[k].tipus && (!mu || v[7] == e[k].nemzet)) { mu = v; if (v[7] == e[k].nemzet) break; } }
+        for (j = 0; j < k; j++) if (e[j].tipus == e[k].tipus) sorsz += e[j].db;
+        if (!mu || !t) { free(b); free(foglalt); *hiba = U_NINCSMINTA; return NULL; }
+        for (j = 0; j < e[k].db; j++, q += f->RU) {
+            int l = e[k].letsz < 1 ? 1 : e[k].letsz > t ? t : e[k].letsz, id, kor;
+            w = b + q; memcpy(w, mu, f->RU * sizeof(int)); w[2] = ++sorsz; w[f->u_sereg] = uj ? m->NA[o] + 1 : i + 1;
+            w[f->u_letsz] = l; w[f->u_szaz] = (l * 100 + t / 2) / t; if (w[f->u_szaz] < 1) w[f->u_szaz] = 1;
+            w[f->u_mor] = ert[0]; w[f->u_kesz] = ert[1]; w[f->u_tap] = ert[2]; w[f->u_ell] = ert[3]; if (f->u_mormax >= 0 && m->jatek == J_PL) w[f->u_mormax] = ert[0];
+            w[17] = 0;
+            if (m->jatek != J_1848) for (kor = 0, id = 0; kor < 4 && !id; kor++) for (id = katdb; id > 0; id--)       /* meg nem hasznalt, valodi ezrednev */
+                if (!foglalt[id] && kat[id - 1].tipus == w[0] && kat[id - 1].oldal == o + 1 && (kor & 1 || !kat[id - 1].kesobb) && (kor > 1 || kat[id - 1].nemzet == w[7])) { foglalt[id] = 1; w[29] = id; break; }
+        }
+    }
+    free(foglalt);
+    memcpy(b + q, a + p1, (p2 - p1) * sizeof(int)); q += p2 - p1;
+    if (uj) {
+        w = b + q; memcpy(w, ms, f->RA * sizeof(int)); q += f->RA;
+        w[f->a_tab] = tab; w[f->a_x] = w[f->a_x2] = x; w[f->a_y] = w[f->a_y2] = y; w[f->a_or] = 0; w[18] = w[19] = w[20] = 0; w[25] = w[26] = w[27] = w[28] = 0;
+        if (m->jatek != J_1848) w[10] = w[11] = w[12] = w[13] = 0;
+        szamol = m->jatek == J_1848;
+    } else { m_sereg(m, o, i, &s); szamol = m->jatek == J_1848 || (a[s.p + 11] + a[s.p + 12] + a[s.p + 13] > 0 && a[s.p + 11] == s.letsz[0] && a[s.p + 12] == s.letsz[1] && a[s.p + 13] == s.letsz[2]); }
+    memcpy(b + q, a + p2, (m->n - p2) * sizeof(int)); q += m->n - p2;
+    b[m->S[o] + 1] += uj; b[m->S[o] + 2] += db;
+    if (m_ertelmez(&u, b, q) == M_NEM) { free(b); return NULL; }
+    osszeg_ir(&u, o, uj ? u.NA[o] - 1 : i, szamol);
+    if (uj && (w = m_tiszt(&u, o, tab)) != NULL) w[0] = 1;
+    if (uj) { j = u.T + 2 * (x * u.H + y); if (b[j + 1] != o + 1) b[j] = b[j + 1] = 0; }        /* idegen sanc nem maradhat alatta */
+    if (!lezar_uj(m, b, q)) { free(b); return NULL; }
+    *ujhossz = q; *hiba = U_OK; return b;
+}
+int *m_torol(const MENTES *m, int o, int i, int *ujhossz)
+{
+    const FORMA *f = m->f; const int *a = m->a; int *b, k, q, db = 0, p2 = m->A[o] + f->RA * m->NA[o]; MENTES u; SEREG s;
+    if (i < 0 || i >= m->NA[o]) return NULL;
+    m_sereg(m, o, i, &s); if (s.or || !(b = calloc(m->n, sizeof(int)))) return NULL;
+    memcpy(b, a, m->U[o] * sizeof(int)); q = m->U[o];
+    for (k = 0; k < m->NU[o]; k++) {
+        const int *v = a + m->U[o] + f->RU * k; if (v[f->u_sereg] == i + 1) { db++; continue; }
+        memcpy(b + q, v, f->RU * sizeof(int)); if (v[f->u_sereg] > i + 1) b[q + f->u_sereg]--;
+        q += f->RU;
+    }
+    memcpy(b + q, a + m->A[o], f->RA * i * sizeof(int)); q += f->RA * i;
+    memcpy(b + q, a + m->A[o] + f->RA * (i + 1), f->RA * (m->NA[o] - i - 1) * sizeof(int)); q += f->RA * (m->NA[o] - i - 1);
+    memcpy(b + q, a + p2, (m->n - p2) * sizeof(int)); q += m->n - p2;
+    b[m->S[o] + 1]--; b[m->S[o] + 2] -= db;
+    if (m_ertelmez(&u, b, q) == M_NEM) { free(b); return NULL; }
+    for (k = 0; k < u.V; k++) { int *v = b + u.C + f->RV * k; if (v[0] == o + 1 && v[3] > i + 1 && v[3] <= m->NA[o]) v[3]--; }      /* a varosok a varorsegukre sorszammal hivatkoznak */
+    if (u.jatek == J_PL && !m_foglalt(&u, s.x, s.y, -1) && s.x >= 0 && s.y >= 0 && s.x < u.W && s.y < u.H) { k = u.T + 2 * (s.x * u.H + s.y); b[k] = b[k + 1] = 0; }
+    if (!lezar_uj(m, b, q)) { free(b); return NULL; }
+    *ujhossz = q; return b;
 }
