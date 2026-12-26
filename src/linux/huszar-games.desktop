@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Huszár Games játékok
+Name[en]=Hussar Games launcher
+Comment=1848, Pro Libertate, Hunyadi hadai: telepítés és indítás
+Comment[en]=Install and play 1848, Pro Libertate and Hunyadi hadai
+Exec=huszar-games
+Icon=huszar-games
+Terminal=false
+Categories=Game;StrategyGame;
+Keywords=1848;Libertate;Hunyadi;huszar;

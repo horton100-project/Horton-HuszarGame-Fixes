@@ -1,0 +1,314 @@
+#!/bin/bash
+# Huszar Games jatekok Linuxon (Wine) - Copyright (c) 2026 Szilvasi David, MIT License
+# 1848, Pro Libertate, Hunyadi hadai: az eredeti jatek telepitese, a javitas felrakasa es az inditas.
+# A jatekok nincsenek a csomagban, az eredeti telepitot a jatekos tolti le.
+set -u
+VERZIO="@VERZIO@"
+SAJAT="${HUSZAR_SAJAT:-/usr/share/huszar-games}"
+ADAT="${XDG_DATA_HOME:-$HOME/.local/share}/huszar-games"
+NAPLO="$ADAT/naplo.txt"
+OLDAL="https://github.com/horton100-project/Horton-HuszarGame-Fixes"
+export WINEPREFIX="$ADAT/wine" WINEDEBUG="${WINEDEBUG:-fixme-all,err+all}"
+# nincs szukseg Mono-ra, Gecko-ra, es a Wine ne tegyen ki sajat ikonokat
+wine() { env -u WAYLAND_DISPLAY wine "$@"; }   # a Wine Wayland-meghajtojaval a jatekok osszeomlanak, es nincs kozos ablak
+export WINEDLLOVERRIDES="mscoree,mshtml=;winemenubuilder.exe=d"
+C="$WINEPREFIX/drive_c"
+case "$(locale charmap 2>/dev/null)" in UTF-8) ;; *) export LC_ALL=C.UTF-8 ;; esac      # ekezetes fajlnevek
+case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in hu*) HU=1 ;; *) case "${LANG:-}" in hu*) HU=1 ;; *) HU=0 ;; esac ;; esac
+t() { if [ "$HU" = 1 ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+CIM="Huszár Games"
+# ujabb Debian- es Ubuntu-csomagokban a wineserver nincs a keresesi uton
+WS="$(command -v wineserver || ls /usr/lib/*/wine/wineserver /usr/lib/wine/wineserver* /usr/bin/wineserver-* /opt/wine-*/bin/wineserver 2>/dev/null | head -n1)"
+wineserver() { [ -n "$WS" ] || { sleep 3; return 0; }; "$WS" "$@"; }
+
+info() { zenity --info --title="$CIM" --width=460 --ok-label="$(t Rendben OK)" --no-markup --text="$1" 2>/dev/null; }
+hiba() { echo "HIBA: $1" >>"$NAPLO"; zenity --error --title="$CIM" --width=480 --ok-label="$(t Rendben OK)" --no-markup --text="$1" 2>/dev/null; }
+kerdes() { zenity --question --title="$CIM" --width=480 --no-markup --ok-label="${2:-$(t Igen Yes)}" --cancel-label="${3:-$(t Nem No)}" --text="$1" 2>/dev/null; }
+naplo() { echo "[$(date '+%F %T')] $*" >>"$NAPLO"; }
+# var "szoveg" parancs...: folyamatjelzo, amig a parancs fut
+var() {
+    local sz="$1" e; shift
+    "$@" >>"$NAPLO" 2>&1 & local p=$!
+    ( while kill -0 $p 2>/dev/null; do echo "# $sz"; sleep 0.5; done ) | zenity --progress --pulsate --auto-close --no-cancel --title="$CIM" --width=460 --text="$sz" 2>/dev/null
+    wait $p; e=$?; return $e
+}
+
+kornyezet() {                       # elso indulaskor: a jatekok sajat Wine-mappaja
+    [ -f "$ADAT/kesz" ] && [ -d "$C" ] && return 0
+    rm -rf "$WINEPREFIX"; mkdir -p "$ADAT"
+    kornyezet_epit() {
+        WINEARCH=win32 wineboot -i || { rm -rf "$WINEPREFIX"; wineboot -i; }          # az uj Wine-valtozatok egy resze nem tud tisztan 32 bites mappat
+        # a jatekok ketdimenzios rajzolasa igy a leggyorsabb es virtualis gepen, regi videokartyaval is megy
+        wine reg add 'HKCU\Software\Wine\Direct3D' /v renderer /d gdi /f
+        # a Matrix-kiadas telepitoje e nelkul nevet kerne, es uresen nem enged tovabb
+        for k in 'Windows NT' Windows; do wine reg add "HKLM\\Software\\Microsoft\\$k\\CurrentVersion" /v RegisteredOwner /d "${USER:-jatekos}" /f; wine reg add "HKLM\\Software\\Microsoft\\$k\\CurrentVersion" /v RegisteredOrganization /d - /f; done
+        wineserver -w; [ -d "$C/windows" ] || return 1
+        # az eredeti telepitok ne a valodi asztalra tegyek a parancsikonjaikat
+        find "$C/users" -maxdepth 2 -type l -name Desktop | while IFS= read -r x; do rm -f "$x"; mkdir -p "$x"; done
+        mkdir -p "$C/Jatekok"; date >"$ADAT/kesz"
+    }
+    var "$(t "Előkészítem a Wine-t. Ez csak az első indításkor kell, egy-két perc is lehet." "Preparing Wine. This is needed only once and may take a minute or two.")" kornyezet_epit && return 0
+    hiba "$(t "Nem sikerült előkészíteni a Wine-t. A részletek: $NAPLO" "Could not set up Wine. Details: $NAPLO")"; return 1
+}
+
+# a telepitett jatekok: "fajta<TAB>mappa" soronkent
+jatekok() {
+    [ -d "$C" ] || return 0
+    find "$C" -maxdepth 6 -path "$C/windows" -prune -o -type f \( -iname 1848.exe -o -iname SzHarc.exe -o -iname Libertate.exe -o -iname Hunyadi.exe \) -print 2>/dev/null | sort | while IFS= read -r f; do
+        d="$(dirname "$f")"; [ -n "$(find "$d" -maxdepth 1 -type d -iname data 2>/dev/null)" ] || continue
+        case "$(basename "$f" | tr A-Z a-z)" in 1848.exe) x=nemzetkozi ;; szharc.exe) x=magyar ;; libertate.exe) x=pl ;; *) x=hunyadi ;; esac
+        printf '%s\t%s\n' "$x" "$d"
+    done
+}
+neve() {
+    case "$1" in
+        nemzetkozi) t "1848 (nemzetközi kiadás)" "1848 (international edition)" ;;
+        magyar) t "1848 (eredeti magyar kiadás)" "1848 (original Hungarian edition)" ;;
+        pl) printf 'Pro Libertate' ;; *) printf 'Hunyadi hadai' ;;
+    esac
+}
+program() { case "$1" in nemzetkozi) echo 1848_inditas.exe ;; magyar) echo 1848_ablakos.exe ;; pl) echo Libertate_ablakos.exe ;; *) echo Hunyadi_ablakos.exe ;; esac; }
+sorszam() { case "$1" in nemzetkozi|magyar) echo 0 ;; pl) echo 1 ;; *) echo 2 ;; esac; }
+winut() { local r="${1#"$C"}"; printf 'C:%s' "${r//\//\\}"; }
+
+# a sajat javitasunk minden telepitett jatekra
+javit() {
+    local kulcs='HKLM\Software\Horton-HuszarGame-Fixes' x d k e=0
+    mkdir -p "$C/horton"; cp -f "$SAJAT/Horton-HuszarGame-Fixes-Telepito.exe" "$C/horton/telepito.exe" || return 1
+    cd "$C/horton" || return 1
+    while IFS=$'\t' read -r x d <&3; do
+        for k in 0 1 2; do wine reg delete "$kulcs" /v "Mappa$k" /f; done
+        wine reg add "$kulcs" /v "Mappa$(sorszam "$x")" /d "$(winut "$d")" /f; wineserver -w
+        # a Z: meghajto (az egesz Linux) nelkul: a telepito csak itt keressen jatekot
+        rm -f "$WINEPREFIX/dosdevices/z:"
+        wine 'C:\horton\telepito.exe' /S /SZERKESZTO=1; wineserver -w
+        ln -sfn / "$WINEPREFIX/dosdevices/z:"
+        [ -f "$d/$(program "$x")" ] || { echo "nincs meg: $d/$(program "$x")"; e=1; }
+    done 3< <(jatekok)
+    kozos_ablak "$(kepernyo)"
+    return $e
+}
+ikonok() {                          # menu es asztal
+    local m="${XDG_DATA_HOME:-$HOME/.local/share}/applications" a x d f
+    mkdir -p "$m"; rm -f "$m"/huszar-games-jatek-*.desktop; a="$(xdg-user-dir DESKTOP 2>/dev/null)"
+    while IFS=$'\t' read -r x d <&3; do
+        f="$m/huszar-games-jatek-$x.desktop"
+        printf '[Desktop Entry]\nType=Application\nName=%s\nExec=huszar-games --indit %s\nIcon=huszar-games\nCategories=Game;StrategyGame;\nTerminal=false\n' "$(neve "$x")" "$x" >"$f"
+        if [ -n "$a" ] && [ "$a" != "$HOME" ] && [ -d "$a" ]; then
+            cp -f "$f" "$a/" && chmod +x "$a/$(basename "$f")"; gio set "$a/$(basename "$f")" metadata::trusted true 2>/dev/null
+        fi
+    done 3< <(jatekok)
+    update-desktop-database "$m" 2>/dev/null; return 0
+}
+javit_ablakkal() {
+    var "$(t "Felteszem a javítást…" "Installing the fixes…")" javit; local e=$?; ikonok
+    [ $e = 0 ] || hiba "$(t "A javítást nem sikerült minden játékra feltenni. A részletek: $NAPLO" "The fixes could not be installed for every game. Details: $NAPLO")"; return $e
+}
+
+kicsomagol() { rm -rf "$ADAT/ideiglenes"; mkdir -p "$ADAT/ideiglenes" && unar -q -f -D -o "$ADAT/ideiglenes" "$1"; }
+masol() { local cel="$C/Jatekok/$(basename "$1")"; [ -e "$cel" ] && cel="$cel-$(date +%s)"; cp -r "$1" "$cel" && chmod -R u+rwX "$cel"; }
+jatekmappa() {                      # a kivalasztott mappaban vagy alatta levo jatek
+    find "$1" -maxdepth 4 -type f \( -iname 1848.exe -o -iname SzHarc.exe -o -iname Libertate.exe -o -iname Hunyadi.exe \) 2>/dev/null | while IFS= read -r f; do
+        d="$(dirname "$f")"; [ -n "$(find "$d" -maxdepth 1 -type d -iname data)" ] && { printf '%s\n' "$d"; break; }; done
+}
+# A Pro Libertate v1.70 nem onallo jatek, hanem javitocsomag: az 1.50-re kell ramasolni. A sajat fajljait (Libertate.exe, data) tartalmazza, a kezdokepeket nem.
+javitocsomag() { [ -n "$(find "$1" -maxdepth 1 -iname Libertate.exe)" ] && [ -z "$(find "$1" -maxdepth 1 -iname csataref.bmp)" ]; }
+pl150() {                           # a telepitett v1.50 (vagy a mar frissitett v1.70) mappaja
+    jatekok | while IFS=$'\t' read -r x d; do [ "$x" = pl ] || continue
+        case "$(md5sum "$(find "$d" -maxdepth 1 -iname Libertate.exe | head -n1)" | cut -c1-32)" in 8c8bca6398dee6319474fd529251f819|fad794c867421b6d3806be3578b47eb5) printf '%s\n' "$d"; break ;; esac; done
+}
+ramasol() {                         # csomag, jatek: a kis- es nagybetus mappanevek (data, Data) ugyanazt jelentik, ezert elemenkent
+    local f n x
+    chmod -R u+rwX "$2" || return 1
+    for f in "$1"/*; do
+        n="$(basename "$f")"; x="$(find "$2" -mindepth 1 -maxdepth 1 -iname "$n" | head -n1)"; x="${x:-$2/$n}"
+        if [ -d "$f" ]; then mkdir -p "$x" && ramasol "$f" "$x" || return 1; elif [ -f "$f" ]; then cp -f "$f" "$x" || return 1; fi
+    done
+}
+hatterben() {                       # sajat, lathatatlan kepernyon; igy a felbontas, a Wayland es a videokartya sem szol bele
+    mkdir -p "$C/horton"; cp -f "$SAJAT/segito.exe" "$C/horton/"; ln -f "$1" "$C/horton/eredeti.exe" 2>/dev/null || cp -f "$1" "$C/horton/eredeti.exe" || return 5
+    wineserver -k; sleep 1
+    ( unset WAYLAND_DISPLAY; cd "$C/horton" && xvfb-run -a -s "-screen 0 1280x1024x24" wine 'C:\horton\segito.exe' 'C:\horton\eredeti.exe' ); local e=$?
+    rm -f "$C/horton/eredeti.exe"; return $e
+}
+hozzaad() {                         # telepito (.exe), csomag (.rar, .zip) vagy mar meglevo jatekmappa
+    local f="${1:-}" m elotte utana kez magatol e frissult=""
+    if [ -z "$f" ]; then
+        info "$(t "A következő ablakban válaszd ki a letöltött eredeti játék telepítőjét (.exe, .rar vagy .zip).
+
+Ha a játék már megvan egy mappában, válaszd ki abban a programot: 1848.exe, SzHarc.exe, Libertate.exe vagy Hunyadi.exe.
+
+Az eredeti játékok letöltési helyei: $OLDAL" "In the next window choose the installer of the original game you downloaded (.exe, .rar or .zip).
+
+If you already have the game in a folder, choose its program there: 1848.exe, SzHarc.exe, Libertate.exe or Hunyadi.exe.
+
+Where to download the original games: $OLDAL")" || return 0
+        kez="$(xdg-user-dir DOWNLOAD 2>/dev/null)"; [ -d "$kez" ] || kez="$HOME"
+        # a legutobb letoltott, jateknak latszo fajl legyen kijelolve (a mappa magaban nem nyilna meg)
+        m="$(find "$kez" -maxdepth 2 -type f \( -iname '*.exe' -o -iname '*.rar' -o -iname '*.zip' \) -printf '%T@\t%p\n' 2>/dev/null | grep -i '1848\|libertate\|plinstall\|pl1[0-9]\|hunyad' | grep -vi 'horton' | sort -rn | head -n1 | cut -f2-)"
+        f="$(zenity --file-selection --title="$(t "Az eredeti játék telepítője" "Installer of the original game")" --filename="${m:-$kez/ }" --file-filter="$(t "Játéktelepítő" "Game installer") | *.exe *.EXE *.rar *.RAR *.zip *.ZIP" 2>/dev/null)" || return 0
+    fi
+    naplo "hozzaadas: $f"; elotte="$(jatekok)"; m=""
+    case "${f,,}" in
+        *horton-huszargame-fixes*) info "$(t "Ez a mi javításunk telepítője, erre itt nincs szükség: magától felkerül. Az eredeti játék telepítőjét válaszd ki." "This is our fix, which is installed automatically. Please choose the installer of the original game.")"; return 0 ;;
+        *.rar|*.zip)
+            var "$(t "Kicsomagolom…" "Extracting…")" kicsomagol "$f" || { hiba "$(t "Ezt a fájlt nem sikerült kicsomagolni. Lehet, hogy megszakadt a letöltése." "This file could not be extracted. The download may be incomplete.")"; rm -rf "$ADAT/ideiglenes"; return 1; }
+            m="$(jatekmappa "$ADAT/ideiglenes")"; [ -n "$m" ] || f="$(find "$ADAT/ideiglenes" -type f -iname '*.exe' -printf '%s\t%p\n' | sort -rn | head -n1 | cut -f2-)" ;;
+        */1848.exe|*/szharc.exe|*/libertate.exe|*/hunyadi.exe) m="$(jatekmappa "$(dirname "$f")")" ;;
+    esac
+    if [ -n "$m" ] && javitocsomag "$m"; then
+        kez="$(pl150)"
+        [ -n "$kez" ] || { rm -rf "$ADAT/ideiglenes"; hiba "$(t "Ez a Pro Libertate 1.70-es javítócsomagja, magában nem játszható: az 1.50-es játékra kerül rá.
+
+Előbb telepítsd az 1.50-est (PLInstall150.exe), aztán válaszd ki újra ezt a fájlt." "This is the Pro Libertate 1.70 patch. It is not a complete game, it goes on top of version 1.50.
+
+Please install version 1.50 first (PLInstall150.exe), then choose this file again.")"; return 1; }
+        var "$(t "Frissítem a Pro Libertatét az 1.70-es változatra…" "Updating Pro Libertate to version 1.70…")" ramasol "$m" "$kez" || { rm -rf "$ADAT/ideiglenes"; hiba "$(t "Nem sikerült feltenni az 1.70-es javítócsomagot. Van elég hely a lemezen?" "The 1.70 patch could not be installed. Is there enough disk space?")"; return 1; }
+        frissult=1
+    elif [ -n "$m" ]; then
+        var "$(t "Átmásolom a játékot…" "Copying the game…")" masol "$m" || { hiba "$(t "Nem sikerült átmásolni a játékot. Van elég hely a lemezen?" "The game could not be copied. Is there enough disk space?")"; return 1; }
+    else
+        [ -f "$f" ] || { hiba "$(t "Ebben a csomagban nem találok telepítőt." "No installer was found in this package.")"; return 1; }
+        magatol=""
+        if head -c 400000 "$f" | grep -aq 'clickteam\.com'; then       # a Huszar Games telepitoi: a hatterben, ablak nelkul vegigvisszuk
+            var "$(t "Telepítem az eredeti játékot. Ez 1-3 percig tart, nem kell semmire kattintanod…" "Installing the original game. This takes 1-3 minutes, there is nothing to click…")" hatterben "$f"; e=$?
+            wineserver -w; naplo "hatterben: $e"
+            if [ $e = 0 ] && [ -n "$(jatekok)" ]; then magatol=1; fi          # felbemaradt telepitesnel az eredeti ablak jon elo
+        fi
+        if [ -z "$magatol" ]; then
+            info "$(t "Most elindul az eredeti telepítő. Kattints végig a „Tovább” (Next) gombokon, a mappát ne írd át.
+
+A végén zárd be a telepítőt, utána magától felkerül a javítás." "The original installer starts now. Click through it and leave the folder as it is.
+
+Close the installer at the end, the fixes are installed after that.")"
+            # a telepitok a vegen maguktol elinditanak a meg javitatlan jatekot: azt leallitjuk
+            ( while :; do sleep 1; for x in 1848.exe SzHarc.exe Libertate.exe Hunyadi.exe; do pkill -u "$(id -u)" -x "$x"; done; done ) 2>/dev/null & kez=$!
+            ( cd "$(dirname "$f")" && wine "$f"; wineserver -w ) >>"$NAPLO" 2>&1
+            kill $kez 2>/dev/null
+        fi
+    fi
+    rm -rf "$ADAT/ideiglenes"; utana="$(jatekok)"
+    if [ -z "$utana" ]; then hiba "$(t "Nem találok telepített játékot. Ha közben kiléptél a telepítőből, próbáld újra." "No installed game was found. If you closed the installer early, please try again.")"; return 1; fi
+    javit_ablakkal || return 1
+    if [ -n "$frissult" ]; then info "$(t "Kész! A Pro Libertate mostantól az 1.70-es változat." "Done! Pro Libertate is now version 1.70.")"
+    elif [ "$elotte" = "$utana" ]; then info "$(t "Kész." "Done.")"; else info "$(t "Kész! A játékot innen vagy a menüből is elindíthatod." "Done! You can start the game from here or from your applications menu.")"; fi
+}
+kepernyo() {                        # az elsodleges monitor merete, peldaul 1920x1080
+    local k; k="$(xrandr --current 2>/dev/null | sed -n 's/.* connected primary \([0-9]*x[0-9]*\)+.*/\1/p' | head -n1)"
+    [ -n "$k" ] || k="$(xrandr --current 2>/dev/null | sed -n 's/.* connected \([0-9]*x[0-9]*\)+.*/\1/p' | head -n1)"
+    [ -n "$k" ] || k="$(xrandr --current 2>/dev/null | sed -n 's/.*current \([0-9]*\) x \([0-9]*\),.*/\1x\2/p' | head -n1)"
+    printf '%s' "${k:-1280x1024}"
+}
+kozos_ablak() {                     # a jatek minden ablaka egy kozos Wine-asztalon legyen, akarhonnan inditjak; Wayland helyett X11-gyel
+    local p r="$C/horton/ablak.reg"; mkdir -p "$C/horton"
+    { printf 'REGEDIT4\n\n[HKEY_CURRENT_USER\\Software\\Wine\\Drivers]\n"Graphics"="x11"\n\n[HKEY_CURRENT_USER\\Software\\Wine\\Explorer\\Desktops]\n"HuszarGames"="%s"\n' "$1"
+      for p in 1848.exe 1848_ablakos.exe SzHarc.exe Libertate.exe Libertate_ablakos.exe Hunyadi.exe Hunyadi_ablakos.exe Kampanyszerkeszto_ablakos.exe; do
+          printf '\n[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\%s\\Explorer]\n"Desktop"="HuszarGames"\n[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\%s\\X11 Driver]\n"Managed"="N"\n' "$p" "$p"; done
+    } >"$r"
+    wine regedit /S 'C:\horton\ablak.reg'
+}
+betuk() {                           # jatekmappa: a jatek sajat betuit (Data/1.dat ... 4.dat) mar indulas elott ismerje a Wine,
+    local n f m="$C/windows/Fonts"  # kulonben nehany feliratnal Arialt ad helyettuk, es az o" helyen @ latszik
+    mkdir -p "$m"; rm -f "$m"/horton-*.ttf
+    for n in 1 2 3 4; do
+        f="$(find "$1" -maxdepth 2 -ipath "*/data/$n.dat" 2>/dev/null | head -n1)"
+        [ -n "$f" ] && [ "$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')" = 00010000 ] && cp -f "$f" "$m/horton-$n.ttf"
+    done; return 0
+}
+indit() {                           # fajta [program]
+    local x d k p
+    while IFS=$'\t' read -r x d; do
+        [ "$x" = "$1" ] || continue
+        naplo "inditas: $x $d ($(wine --version 2>/dev/null))"
+        p="${2:-$(program "$x")}"
+        [ -f "$d/$p" ] || { javit_ablakkal || return 1; }
+        cd "$d" || return 1
+        betuk "$d"
+        k="$(kepernyo)"; naplo "ablak: $k, DISPLAY=${DISPLAY:-nincs}, ${XDG_SESSION_TYPE:-?} ${XDG_CURRENT_DESKTOP:-?}"; kozos_ablak "$k" >>"$NAPLO" 2>&1
+        # sajat Wine-asztalon: kulonben az ablakkezelo a teljes kepernyos jatekot a sajat parbeszedablakai fole teszi
+        wine explorer "/desktop=HuszarGames,$k" "$p" >>"$NAPLO" 2>&1; return 0
+    done < <(jatekok)
+    hiba "$(t "Ez a játék nincs telepítve." "This game is not installed.")"; return 1
+}
+szerkeszto() {
+    local f; f="$(find "$C/Program Files" "$C/Program Files (x86)" -maxdepth 2 -iname Huszar-mentesszerkeszto.exe 2>/dev/null | head -n1)"
+    [ -n "$f" ] || { hiba "$(t "A mentésszerkesztő nincs telepítve." "The saved game editor is not installed.")"; return 1; }
+    cd "$(dirname "$f")" && wine "$(basename "$f")" >>"$NAPLO" 2>&1
+}
+hibajelentes() {
+    local f; f="$(xdg-user-dir DESKTOP 2>/dev/null)"; [ -d "$f" ] || f="$HOME"; f="$f/huszar-games-hibajelentes.txt"
+    { echo "huszar-games $VERZIO"; grep PRETTY_NAME /etc/os-release; uname -m; wine --version; echo "${XDG_CURRENT_DESKTOP:-?} ${XDG_SESSION_TYPE:-?}"; lspci 2>/dev/null | grep -i 'vga\|3d'; systemd-detect-virt 2>/dev/null; xrandr 2>/dev/null | grep '\*\|connected'; echo; jatekok; echo; tail -n 400 "$NAPLO"; } 2>&1 | sed "s#$HOME#~#g" >"$f"
+    info "$(t "Elkészült a hibajelentés:
+$f
+
+Írd le pár szóban, mi történt, és csatold ezt a fájlt itt:
+$OLDAL/issues" "The report is ready:
+$f
+
+Please describe what happened and attach this file here:
+$OLDAL/issues")"
+}
+torles() {
+    kerdes "$(t "Törlöd az összes telepített játékot, a mentéseiddel és a saját hadjárataiddal együtt? Ezt nem lehet visszavonni.
+
+A letöltött telepítőid megmaradnak." "Delete all installed games together with your saved games and custom campaigns? This cannot be undone.
+
+Your downloaded installers are kept.")" || return 1
+    local a; a="$(xdg-user-dir DESKTOP 2>/dev/null)"; wineserver -k 2>/dev/null
+    rm -f "${XDG_DATA_HOME:-$HOME/.local/share}"/applications/huszar-games-jatek-*.desktop; [ -n "$a" ] && rm -f "$a"/huszar-games-jatek-*.desktop
+    rm -rf "$ADAT"; mkdir -p "$ADAT"; info "$(t "A játékokat töröltem." "The games have been deleted.")"
+}
+fomenu() {
+    local v x d s kampszerk
+    while :; do
+        s=(); while IFS=$'\t' read -r x d; do s+=("indit:$x" "▶  $(neve "$x")"); done < <(jatekok)
+        kampszerk=""; while IFS=$'\t' read -r x d; do [ "$x" = pl ] && [ -f "$d/Kampanyszerkeszto_ablakos.exe" ] && kampszerk=1; done < <(jatekok)
+        if [ ${#s[@]} = 0 ]; then
+            v="$(zenity --list --title="$CIM $VERZIO" --width=560 --height=420 --ok-label="$(t Rendben OK)" --cancel-label="$(t Kilépés Quit)" --text="$(t "Üdvözöllek! Itt a Huszár Games stratégiai játékait telepítheted:
+1848, Pro Libertate, Hunyadi hadai.
+
+Az eredeti játékot neked kell letöltened, a javítást mi tesszük hozzá." "Welcome! Here you can install the strategy games of Hussar Games:
+1848, Pro Libertate and Hunyadi hadai.
+
+You need to download the original game, we add the fixes.")" --column=k --column="$(t "Művelet" "Action")" --hide-column=1 --print-column=1 --hide-header \
+                uj "$(t "Már letöltöttem a játékot, telepítsük" "I have downloaded the game, install it")" oldal "$(t "Megnézem, honnan tölthetem le" "Show me where to download it")" 2>/dev/null)" || return 0
+            case "$v" in uj) ;; oldal) xdg-open "$OLDAL#támogatott-kiadások-és-letöltésük" >/dev/null 2>&1; continue ;; *) return 0 ;; esac
+            kornyezet || return 1; hozzaad; continue
+        fi
+        [ -n "$kampszerk" ] && s+=(plszerk "$(t "Pro Libertate kampányszerkesztő (angol)" "Pro Libertate campaign editor")")
+        s+=(uj "$(t "Másik játék telepítése…" "Install another game…")" szerk "$(t "Mentés- és hadjárat-szerkesztő" "Saved game and campaign editor (Hungarian)")" javit "$(t "A javítás újratelepítése" "Reinstall the fixes")" beall "$(t "A javítás beállításai, kiegészítők…" "Options and extras of the fixes…")" jelent "$(t "Hibajelentés készítése" "Create a problem report")" torol "$(t "Minden játék törlése…" "Delete all games…")")
+        v="$(zenity --list --title="$CIM $VERZIO" --width=520 --height=560 --ok-label="$(t Rendben OK)" --cancel-label="$(t Kilépés Quit)" --text="$(t "Mit szeretnél?" "What would you like to do?")" --column=k --column="$(t "Művelet" "Action")" --hide-column=1 --print-column=1 --hide-header "${s[@]}" 2>/dev/null)" || return 0
+        case "$v" in
+            indit:*) indit "${v#indit:}" ;; uj) hozzaad ;; plszerk) indit pl Kampanyszerkeszto_ablakos.exe ;; szerk) szerkeszto ;; javit) javit_ablakkal && info "$(t "Kész." "Done.")" ;;
+            beall) ( cd "$C/horton" && wine telepito.exe; wineserver -w ) >>"$NAPLO" 2>&1; ikonok ;;
+            jelent) hibajelentes ;; torol) torles ;; *) return 0 ;;
+        esac
+    done
+}
+
+[ "$(id -u)" = 0 ] && [ -z "${HUSZAR_PROBA:-}" ] && { echo "$(t "Ne rendszergazdaként indítsd." "Do not run this as root.")" >&2; exit 1; }
+mkdir -p "$ADAT"; [ -f "$NAPLO" ] && [ "$(stat -c %s "$NAPLO")" -gt 2000000 ] && mv -f "$NAPLO" "$NAPLO.regi"
+# SSH-rol (vagy mas, kepernyo nelkuli helyrol) inditva: a bejelentkezett asztal kepernyojet hasznaljuk
+if [ -z "${DISPLAY:-}" ]; then
+    k="$(systemctl --user show-environment 2>/dev/null | grep '^\(DISPLAY\|XAUTHORITY\)=')"
+    if ! printf '%s' "$k" | grep -q '^DISPLAY=:'; then
+        k=""; for p in $(pgrep -u "$(id -u)"); do
+            k="$(tr '\0' '\n' 2>/dev/null <"/proc/$p/environ" | grep '^\(DISPLAY=:[0-9]\|XAUTHORITY=\)')"
+            printf '%s' "$k" | grep -q '^DISPLAY=' && break; k=""; done 2>/dev/null
+    fi
+    while IFS='=' read -r p k; do case "$p" in DISPLAY|XAUTHORITY) k="${k#\$\'}"; export "$p=${k%\'}" ;; esac; done <<<"$k"
+    naplo "kepernyo nelkul inditva, talalt: ${DISPLAY:-semmi}"
+    if [ -z "${DISPLAY:-}" ]; then
+        x="$(t "Nem találok képernyőt. Jelentkezz be a gép asztalán, és ott indítsd el a Huszár Games programot, ne SSH-ról." "No screen was found. Please log in to the desktop of this computer and start Huszár Games there, not over SSH.")"
+        echo "$x" >&2; hiba "$x"; exit 1
+    fi
+fi
+type -P wine >/dev/null || { hiba "$(t "A Wine nincs telepítve." "Wine is not installed.")"; exit 1; }
+# uj csomagverzio utan a javitast is frissitjuk
+if [ -d "$C/horton" ] && ! cmp -s "$SAJAT/Horton-HuszarGame-Fixes-Telepito.exe" "$C/horton/telepito.exe"; then javit_ablakkal; fi
+case "${1:-}" in
+    --indit) indit "${2:-}" ;;
+    --telepit) kornyezet && hozzaad "$(realpath "${2:-}")" ;;
+    "") fomenu ;;
+    *) echo "huszar-games $VERZIO"; echo "  huszar-games | --indit nemzetkozi|magyar|pl|hunyadi | --telepit FILE" ;;
+esac

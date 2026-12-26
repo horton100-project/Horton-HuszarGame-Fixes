@@ -2,6 +2,8 @@
 
 ## 1848, Pro Libertate és Hunyadi hadai – Windows 10/11 javítás
 
+🐧 **Újdonság: Linuxon is!** Kísérleti csomag Ubuntuhoz és Linux Minthez: [Telepítés Linuxra](#telepítés-linuxra-ubuntu-linux-mint)
+
 Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre osztott stratégiai játékához, hogy újra játszhatók legyenek Windows 10 és Windows 11 alatt:
 
 - **1848** (2005, nemzetközi kiadás: 2006) – az 1848–49-es forradalom és szabadságharc; az eredeti magyar kiadás és a Matrix Games / Battlefront ingyenes nemzetközi kiadása, v1.3
@@ -145,6 +147,23 @@ Ezekkel a kiadásokkal működik a javítás. Mindegyik játék ingyenes.
 
 A telepítő felismeri, melyik kiadás van a gépen (MD5), az eredetihez nem nyúl, hanem egy javított másolatot készít. Ha a kiadás eltér az eddig kipróbáltaktól, de a javítás alkalmazható rá, figyelmeztetés után az is feltelepíthető. Eltávolítás: Windows **Gépház → Alkalmazások** → „Huszár Games játékok – Windows 10/11 javítás”; ez az 1848 eredeti angol szövegeit és a Pro Libertate eredeti térképét is visszaállítja.
 
+### Telepítés Linuxra (Ubuntu, Linux Mint)
+
+A 0.11.0-s verziótól van linuxos csomag is. A [Wine](https://www.winehq.org/) segítségével futtatja a játékokat, és mindent magától beállít.
+
+> **Kísérleti változat:** Ubuntu 26.04-en, virtuális gépen próbáltuk, mindhárom játékkal több kört játszva. Ubuntu 24.04-en, amelyre a Linux Mint 22 épül, a telepítést és az indítást ellenőriztük. **Várjuk a visszajelzéseket**, főleg valódi gépekről és Linux Mintről, az [Issues](https://github.com/horton100-project/Horton-HuszarGame-Fixes/issues) oldalon.
+
+1. Töltsd le az eredeti játékot a [fenti táblázatból](#támogatott-kiadások-és-letöltésük). Ne indítsd el, csak hagyd a Letöltések mappában.
+2. Töltsd le a **Releases** oldalról a legfrissebb **`huszar-games_…_all.deb`** fájlt, és dupla kattintással telepítsd. Az első alkalommal a Wine is települ, ez több percig tarthat, és közben úgy tűnhet, mintha semmi sem történne. Ha a grafikus telepítő elakad, nyiss terminált a Letöltések mappában, és írd be: `sudo apt install ./huszar-games_*_all.deb`
+3. Indítsd el a **Huszár Games** programot az alkalmazások közül, válaszd a **Már letöltöttem a játékot, telepítsük** sort, és mutasd meg a letöltött fájlt. A többi magától megy, 1-3 perc alatt.
+4. A játék ezután a program listájából, az alkalmazások közül vagy az asztalról indítható.
+
+- **Pro Libertate v1.70:** előbb a `PLInstall150.exe`, utána ugyanígy a `PL170javito.zip` fájlt add hozzá.
+- A nemzetközi 1848 (`1848.rar`) telepítője megjelenik, mert a licencét neked kell elfogadnod. Kattints rajta végig.
+- Ha valami nem működik, a program **Hibajelentés készítése** sora egy fájlt tesz az asztalra. Csatold az [Issues](https://github.com/horton100-project/Horton-HuszarGame-Fixes/issues) oldalon.
+- **Eltávolítás:** előbb a programban a **Minden játék törlése…** (ez a mentéseidet is törli), utána `sudo apt remove huszar-games`.
+- Csak a szokásos, Intel/AMD processzoros gépeken működik. Más disztribúcióhoz még nincs csomag.
+
 ### Telepítés PowerShellből (haladóknak)
 
 A `Horton-HuszarGame-Fixes.zip` kicsomagolása után, a játék mappáját megadva:
@@ -172,13 +191,14 @@ A fordítások a játék eredeti szövegein alapulnak, ezek a **Huszár Games** 
 - `src/halifax/` – a Halifax-javítás (C, MIT licenc); a képek veszteségmentes módosításához a [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) könyvtárat használja
 - `src/hadjarat/` – az új 1848-hadjárat összeállítása a gyári hadjáratból (C, MIT licenc) a bécsi felkelés leírása és a megosztható hadjáratfájl (`csomag.c`)
 - `src/szerkeszto/` – Huszár Games mentésszerkesztő (C, MIT licenc)
+- `src/linux/` – a linuxos csomag (bash + zenity, C, MIT licenc)
 - `telepites.ps1` – parancssoros telepítő
 - `.github/workflows/release.yml` – automatikus build és kiadás tag-re
 
 ## Fordítás
 
 ```bash
-sudo apt install gcc-mingw-w64-i686 nsis git zip cmake make
+sudo apt install gcc-mingw-w64-i686 nsis git zip cmake make dpkg
 ./build.sh
 ```
 
@@ -211,6 +231,8 @@ Download the original games (all freeware):
 - **Pro Libertate** v1.50 (`PLInstall150.exe`) with the official 1.70 patch (`PL170javito.zip`, copy it over 1.50), and **Hunyadi hadai** v1.00: posts by bulldozerecske in the Index Fórum topic: <https://indexforum.hu/Article/showArticle?la=55944833&t=9119130>
 
 Install: download **`Horton-HuszarGame-Fixes-Telepito.exe`** from **Releases** and run it; it finds the installed games, creates shortcuts and can be uninstalled from Windows Settings. The installer is not code-signed, so SmartScreen may warn you (**More info → Run anyway**).
+
+**Linux (experimental, since 0.11.0):** download the original game and **`huszar-games_…_all.deb`** from **Releases**, install the package (`sudo apt install ./huszar-games_*_all.deb`; Wine is installed with it, which may take several minutes), start **Huszár Games** from your applications and choose the downloaded game file. Everything else is set up automatically. Tested on Ubuntu 26.04 in a virtual machine; installation and start-up also checked on Ubuntu 24.04, the base of Linux Mint 22. Feedback is welcome on the Issues page.
 
 Command line alternative: download `Horton-HuszarGame-Fixes.zip`, unpack it, run `telepites.ps1 -JatekMappa "<game folder>"` in PowerShell (the game is detected automatically), then start `1848_inditas.exe` (1848, international edition), `1848_ablakos.exe` (1848, original Hungarian edition), `Libertate_ablakos.exe` (Pro Libertate) or `Hunyadi_ablakos.exe` (Hunyadi hadai).
 

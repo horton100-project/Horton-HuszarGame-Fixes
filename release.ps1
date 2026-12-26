@@ -66,6 +66,7 @@ if ($CsakTeszt) {
     Expand-Archive -Force teszt\Horton-HuszarGame-Fixes.zip teszt\csomag
     Write-Host ""
     Write-Host "Kesz ($Verzio, teszt). Az ablakos telepito: .\teszt\Horton-HuszarGame-Fixes-Telepito.exe"
+    Write-Host "A linuxos csomag: .\teszt\$((Get-ChildItem teszt -Filter *.deb | Select-Object -First 1).Name)"
     Write-Host "Vagy PowerShellbol, egy jatek-MASOLATON, pl.:"
     Write-Host '  powershell -ExecutionPolicy Bypass -File .\teszt\csomag\telepites.ps1 -JatekMappa "C:\Jatek-teszt\1848"'
     exit 0

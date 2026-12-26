@@ -1,4 +1,7 @@
 *.sh text eol=lf
+src/linux/huszar-games text eol=lf
+*.desktop text eol=lf
+*.png binary
 *.ps1 text eol=crlf
 *.c text eol=lf
 *.nsi text eol=lf

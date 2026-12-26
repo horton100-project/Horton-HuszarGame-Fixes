@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds all binaries of the 1848 Windows 11 fix with MinGW (Linux or WSL).
-#   sudo apt install gcc-mingw-w64-i686 nsis git zip cmake make
-#   ./build.sh            -> dist/, Horton-HuszarGame-Fixes.zip and Horton-HuszarGame-Fixes-Telepito.exe
+#   sudo apt install gcc-mingw-w64-i686 nsis git zip cmake make dpkg
+#   ./build.sh            -> dist/, Horton-HuszarGame-Fixes.zip, Horton-HuszarGame-Fixes-Telepito.exe, huszar-games_VERZIO_all.deb
 #   VERZIO=0.4.0 ./build.sh   (otherwise taken from the git tag, or for test builds from kiadasok/)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -88,4 +88,9 @@ echo "verzio: $VERZIO ${TESZT[*]:+(teszt)}"
 $CC -shared -O2 -s -Wall -Wextra -o build/javito.dll src/telepito/javito.c src/telepito/javito.def \
     -Wl,--enable-stdcall-fixup -static-libgcc -ladvapi32 -lkernel32
 makensis -V2 -DVERZIO="$VERZIO" ${TESZT[@]+"${TESZT[@]}"} src/telepito/telepito.nsi
-ls -la dist Horton-HuszarGame-Fixes.zip Horton-HuszarGame-Fixes-Telepito.exe
+
+echo "== Linux-csomag (.deb)"
+$CC -O2 -s -Wall -mconsole -o build/segito.exe src/linux/segito.c -static-libgcc -luser32
+rm -f huszar-games_*_all.deb
+SEGITO="$PWD/build/segito.exe" bash src/linux/csomag.sh "$VERZIO${TESZT[*]:+~teszt}" "$PWD/Horton-HuszarGame-Fixes-Telepito.exe" "$PWD/huszar-games_${VERZIO}_all.deb"
+ls -la huszar-games_*_all.deb dist Horton-HuszarGame-Fixes.zip Horton-HuszarGame-Fixes-Telepito.exe

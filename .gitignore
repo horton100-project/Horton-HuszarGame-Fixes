@@ -3,5 +3,6 @@ dist/
 *.zip
 Horton-HuszarGame-Fixes-Telepito.exe
 *.log
+*.deb
 teszt/
 src/grafika/
