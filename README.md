@@ -8,6 +8,8 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre oszto
 - **Pro Libertate** (2006) – a Rákóczi-szabadságharc (1703–1711) és az amerikai függetlenségi háború; Huszár Games, v1.2, v1.50 és v1.70
 - **Hunyadi hadai** (2008) – Hunyadi János háborúi; Huszár Games, v1.00
 
+📣 **Hírek és új verziók a Facebookon:** [Horton 100 Gaming Tech](https://www.facebook.com/profile.php?id=61552259891042) – kövesd az oldalt, ha elsőként szeretnél értesülni az új hadjáratokról és frissítésekről!
+
 > **Fontos:** ez a tároló **nem tartalmazza a játékokat** és semmilyen részét (exe, grafika, szövegek). A játék a jogtulajdonosok (Huszár Games) tulajdona. A javítás a már telepített, eredeti játékot igazítja a mai Windowshoz. A Halifax-javítás is csak a változás leírását tartalmazza, a telepítő a felhasználó saját térképfájljaira alkalmazza.
 
 ## Mit javít?
@@ -185,6 +187,8 @@ sudo apt install gcc-mingw-w64-i686 nsis git zip cmake make
 # 1848, Pro Libertate & Hunyadi hadai – Windows 10/11 fix (English)
 
 Unofficial compatibility fix for **1848**, **Pro Libertate** and **Hunyadi hadai** (Hussar Games, 2005–2008, freeware turn-based strategy games) so they run on Windows 10/11 again. This repository contains **no game files**; it patches your existing installation (1848 v1.3: Matrix Games / Battlefront freeware edition or the original Hungarian edition; Pro Libertate v1.2, v1.50 or v1.70; Hunyadi hadai v1.00).
+
+📣 **News and updates on Facebook** (in Hungarian): [Horton 100 Gaming Tech](https://www.facebook.com/profile.php?id=61552259891042)
 
 Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing map surface creation, multi-monitor window placement, full-screen game window with correct map scrolling, colour-key transparency of 16-bit sprites, Hungarian strings left in English, language selector launcher.
 
