@@ -18,6 +18,7 @@ Unicode true
 !define REGUN   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NEV}"
 !define REG     "Software\${NEV}"
 !define MENU    "$SMPROGRAMS\Huszár Games javítás"
+!define GRAFMENTES "Horton-eredeti-kepek"
 !define JAVINI   "Horton-javitas.ini"
 !define SZERK   "Huszar-mentesszerkeszto.exe"
 !define SZERKLNK "Huszár Games mentésszerkesztő.lnk"
@@ -43,6 +44,7 @@ OutFile "${KI}"
 InstallDir "$PROGRAMFILES32\${NEV}"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
+SetCompressorDictSize 32
 ManifestDPIAware true
 ManifestSupportedOS all
 BrandingText "${NEV} $(v_cim)"
@@ -162,14 +164,18 @@ ${Szoveg} k_alcim "Ezek nem szükségesek a játékhoz, csak akkor jelöld be, h
 ${Szoveg} k_hal "Halifax-javítás (Pro Libertate)" "Halifax fix (Pro Libertate)"
 ${Szoveg} k_hal_l "Az amerikai térképen Halifaxet az eredeti játékban nem lehet megtámadni, mert minden oldalról tenger veszi körül. Ez a javítás partot tesz alá, így a város tenger felől elfoglalható. A játék négy térképfájlját módosítja, az eredetikről másolat készül." "In the original game Halifax cannot be attacked because it is surrounded by sea. This fix adds a shore below it, so the town can be captured from the sea. It modifies four map files of the game; the originals are backed up."
 ${Szoveg} k_hal_mas "Ennél a játéknál nem telepíthető: a térképfájljai eltérnek az eredetitől." "Not available for this game: its map files differ from the originals."
-${Szoveg} k_hal_nincs "Csak a Pro Libertatéhoz: ha azt is javítod, az előző oldalon jelöld be." "Pro Libertate only: tick it on the previous page if you want to fix it too."
+${Szoveg} k_hal_nincs "Csak a Pro Libertatéhoz: ha azt is javítod, a játékválasztó oldalon jelöld be." "Pro Libertate only: tick it on the game selection page if you want to fix it too."
 ${Szoveg} k_tob "Toborzás meglévő seregbe (Pro Libertate)" "Recruit into existing armies (Pro Libertate)"
 ${Szoveg} k_tob_l "Az eredeti játékban a toborzott egységekből mindig új sereg lesz, amit utána össze kell vonni. Ezzel a játék megkérdezi, melyik ott álló seregbe kerüljenek, vagy legyen belőlük új." "In the original game recruited units always form a new army that has to be merged by hand. With this the game asks which army in the town they should join, or whether to form a new one."
 ${Szoveg} k_szerk "Huszár Games mentésszerkesztő" "Hussar Games saved game editor"
 ${Szoveg} k_szerk_l "Külön program az 1848, a Pro Libertate és a Hunyadi hadai mentéseihez és hadjárataihoz: morált, készenlétet, ellátmányt, létszámot, a Pro Libertatéban és a Hunyadi hadaiban pénzt is adhatsz. A játék térképén seregeket helyezhetsz át és vehetsz fel. Az átírt fájlról mindig másolat készül." "A separate program (in Hungarian) for the saved games and campaigns of 1848, Pro Libertate and Hunyadi hadai: change morale, readiness, supply and strength, and money in Pro Libertate and Hunyadi hadai, and move or add armies on the map. It always backs up the file it overwrites."
 ${Szoveg} h_hal "Nem sikerült módosítani a Pro Libertate térképét. Ha fut a játék, lépj ki belőle, és próbáld újra. A „Mégse” gombbal a Halifax-javítás kimarad, a többi települ.$\r$\n$\r$\nHibakód:" "The Pro Libertate map could not be changed. If the game is running, close it and try again. Cancel skips the Halifax fix and installs the rest.$\r$\n$\r$\nError code:"
 ${Szoveg} h_halv "Nem sikerült visszaállítani a Pro Libertate eredeti térképét. Ha fut a játék, lépj ki belőle, és próbáld újra." "The original Pro Libertate map could not be restored. If the game is running, close it and try again."
+${Szoveg} h_kepek "Nem sikerült visszaállítani az 1848 eredeti képeit. Ha fut a játék, lépj ki belőle, és próbáld újra." "The original pictures of 1848 could not be restored. If the game is running, close it and try again."
+${Szoveg} had_kesz "Új hadjárat az 1848-hoz: Bécsi októberi felkelés" "New campaign for 1848: Vienna Uprising (1848)"
+${Szoveg} had_nem "Az új bécsi hadjárat nem készült el, mert az őszi hadjárat fájljai hiányoznak vagy át vannak írva. Ha a mentésszerkesztővel írtad át, állítsd vissza az eredetit, és futtasd újra a telepítőt. A javítás többi része rendben települt." "The new Vienna campaign could not be created, because the files of the autumn campaign are missing or have been edited. If you changed them with the saved game editor, restore the original and run the installer again. The rest of the fix is installed."
 ${Szoveg} h_szerk "Fut a mentésszerkesztő. Zárd be, és próbáld újra." "The saved game editor is running. Close it and try again."
+
 
 ; ---------------------------------------------------------------- telepito: segedek
 
@@ -228,6 +234,9 @@ Function .onInit
   InitPluginsDir
   File "/oname=$PLUGINSDIR\javito.dll" "${DIST}/../build/javito.dll"
   File "/oname=$PLUGINSDIR\halifax.dll" "${DIST}/../build/halifax.dll"
+  File "/oname=$PLUGINSDIR\hadjarat.dll" "${DIST}/../build/hadjarat.dll"
+  File "/oname=$PLUGINSDIR\becs.txt" "../hadjarat/becs.txt"
+  File "/oname=$PLUGINSDIR\becs.ini" "../hadjarat/becs.ini"
   StrCpy $AsztalKell ${BST_CHECKED}
   ${If} ${Silent}
     Call Kereses
@@ -253,6 +262,10 @@ FunctionEnd
 
 ; A segedkonyvtarat el kell engedni, kulonben az ideiglenes mappa nem torolheto
 Function Elenged
+  System::Call 'kernel32::GetModuleHandleW(w "$PLUGINSDIR\hadjarat.dll") p .r0'
+  ${If} $0 P<> 0
+    System::Call 'kernel32::FreeLibrary(p r0)'
+  ${EndIf}
   ${For} $1 1 20
     System::Call 'kernel32::GetModuleHandleW(w "$PLUGINSDIR\javito.dll") p .r0'
     ${If} $0 P= 0
@@ -300,9 +313,6 @@ FunctionEnd
     ${Else}
       ${NSD_Uncheck} $hPipa${N}
     ${EndIf}
-    !if ${N} == 1
-      Call GombFelirat
-    !endif
   FunctionEnd
   Function Talloz${N}
     Pop $0
@@ -336,21 +346,6 @@ FunctionEnd
   !insertmacro AllapotKiir ${N}
 !macroend
 
-; A kovetkezo oldal csak a Pro Libertatehoz jelenik meg; a gomb felirata ehhez igazodik
-Function GombFelirat
-  ${NSD_GetState} $hPipa1 $0
-  GetDlgItem $1 $HWNDPARENT 1
-  ${If} $0 = ${BST_CHECKED}
-    SendMessage $1 ${WM_SETTEXT} 0 "STR:$(^NextBtn)"
-  ${Else}
-    SendMessage $1 ${WM_SETTEXT} 0 "STR:$(^InstallBtn)"
-  ${EndIf}
-FunctionEnd
-Function PipaKatt1
-  Pop $0
-  Call GombFelirat
-FunctionEnd
-
 Function LetoltesKatt
   Pop $0
   ExecShell open "${WEB}#támogatott-kiadások-és-letöltésük"
@@ -379,8 +374,6 @@ Function JatekokOldal
   Pop $0
   SetCtlColors $0 0x0B57D0 transparent
   ${NSD_OnClick} $0 LetoltesKatt
-  ${NSD_OnClick} $hPipa1 PipaKatt1
-  Call GombFelirat
   nsDialogs::Show
 FunctionEnd
 
@@ -412,6 +405,7 @@ Function JatekokTovabb
     Abort
   ${EndIf}
 FunctionEnd
+
 
 ; ---------------------------------------------------------------- kiegeszitok oldal
 
@@ -664,6 +658,17 @@ FunctionEnd
       ${EndIf}
       ${EndIf}
     !endif
+    !if ${N} == 0
+      ; sajat hadjarat: a jatekos gyari hadjaratabol allitjuk ossze, a menube a v1848fx.dll teszi be
+      StrCpy $R0 $Mappa0
+      System::Call '$PLUGINSDIR\hadjarat.dll::Telepit(w R0, w "$PLUGINSDIR\becs.txt", w "$PLUGINSDIR\becs.ini", i 8) i .r1'
+      ${If} $1 = 0
+        DetailPrint "$(had_kesz)"
+      ${Else}
+        DetailPrint "$(had_nem) ($1)"
+        MessageBox MB_OK|MB_ICONINFORMATION "$(had_nem)" /SD IDOK
+      ${EndIf}
+    !endif
     ; a parancsikon munkamappaja a SetOutPath szerinti mappa
     SetOutPath "$Mappa${N}"
     CreateDirectory "${MENU}"
@@ -758,6 +763,13 @@ FunctionEnd
     !endif
     !if ${N} == 0
       Delete "$Mappa0\1848_inditas.exe"
+      ; a jatekos altal keszitett vagy atirt hadjaratok megmaradnak
+      ReadINIStr $1 "$Mappa0\Data\hadjarat8.ini" "Hadjarat" "Atirva"
+      ${If} $1 != "1"
+        Delete "$Mappa0\Data\kampany18.dat"
+        Delete "$Mappa0\Data\varos18.dat"
+        Delete "$Mappa0\Data\hadjarat8.ini"
+      ${EndIf}
       ; az indito altal elmentett eredeti (angol) fajlok visszaallitasa
       ClearErrors
       ${If} ${FileExists} "$Mappa0\Nyelv\en\Data\*.*"
@@ -799,6 +811,7 @@ Section Uninstall
         StrCpy $R0 $R3
         System::Call '$PLUGINSDIR\halifax.dll::Visszaallit(w R0) i .r1 ? u'
         ${If} $1 = 0
+        ${OrIf} $1 = 2                      ; a mentett eredeti terkepet letoroltek: ezen ne akadjon el az eltavolitas
           ${ExitDo}
         ${EndIf}
         MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(h_halv)$\r$\n$\r$\n$R3" /SD IDCANCEL IDRETRY +2
@@ -807,12 +820,33 @@ Section Uninstall
     ${EndIf}
     DeleteRegValue HKLM "${REG}\Halifax" "$R3"
   ${Loop}
+  ; a rovid ideig elerheto 0.9.1 uj kepeket is telepitett: az eredetik a jatek mappajaban vannak elmentve
+  ${Do}
+    EnumRegValue $R3 HKLM "${REG}\Grafika" 0
+    ${If} $R3 == ""
+      ${ExitDo}
+    ${EndIf}
+    ${If} ${FileExists} "$R3\${GRAFMENTES}\*.*"
+      ${Do}
+        ClearErrors
+        CopyFiles /SILENT "$R3\${GRAFMENTES}\*.*" "$R3"
+        ${IfNot} ${Errors}
+          RMDir /r "$R3\${GRAFMENTES}"
+          ${ExitDo}
+        ${EndIf}
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(h_kepek)$\r$\n$\r$\n$R3" /SD IDCANCEL IDRETRY +2
+        Abort
+      ${Loop}
+    ${EndIf}
+    DeleteRegValue HKLM "${REG}\Grafika" "$R3"
+  ${Loop}
   Delete "$DESKTOP\${SZERKLNK}"
   Delete "${MENU}\${SZERKLNK}"
   Delete "$INSTDIR\${SZERK}"
   Delete "$DESKTOP\${SZERKLNK_REGI}"
   Delete "${MENU}\${SZERKLNK_REGI}"
   Delete "$INSTDIR\${SZERK_REGI}"
+  Delete "$INSTDIR\grafika.dll"                ; a 0.9.1 maradeka
   Delete "$INSTDIR\halifax.dll"
   DeleteRegKey HKCU "Software\Horton-Mentesszerkeszto"
   !insertmacro JatekEltavolit 0

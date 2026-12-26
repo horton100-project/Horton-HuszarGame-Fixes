@@ -4,3 +4,4 @@ dist/
 Horton-HuszarGame-Fixes-Telepito.exe
 *.log
 teszt/
+src/grafika/

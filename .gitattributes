@@ -4,3 +4,4 @@
 *.nsi text eol=lf
 *.ico binary
 *.bmp binary
+*.ini binary

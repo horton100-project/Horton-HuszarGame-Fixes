@@ -231,7 +231,7 @@ static void terkep_fest(HDC d, int W, int Hh)
             n = gTer[FX] ? gTer[FX][gEy * m.W + gEx] % 100 : -1; v = varos_itt(gEx, gEy);
             _snwprintf(b, 599, L"%d;%d  %ls%ls%ls", gEx, gEy, n >= 0 && n < 6 ? TN[n] : n == 6 ? L"erdő" : L"", v >= 0 ? L"  –  " : L"", v >= 0 ? varosnev(v) : L"");
             if (v >= 0 && (k = m_gazda(&m, v)) >= 1 && k <= 2) { wcscat(b, L", gazdája: "); wcscat(b, oldal(k - 1)); }
-        } else wcscpy(b, L"Húzd a sereget az egérrel az új helyére. Görgő: nagyítás, üres helyen húzva: a térkép mozgatása.");
+        } else wcscpy(b, VAROSOK ? L"Húzd a sereget az új helyére. Jobb gomb egy városon: kié legyen. Görgő: nagyítás, üres helyen húzva: a térkép mozgatása." : L"Húzd a sereget az egérrel az új helyére. Görgő: nagyítás, üres helyen húzva: a térkép mozgatása.");
         SetTextColor(d, RGB(255, 236, 170)); TextOutW(d, xx, yy, b, (int)wcslen(b));
     }
     free(db);
@@ -293,6 +293,7 @@ static LRESULT CALLBACK terkep_ablak(HWND w, UINT u, WPARAM p, LPARAM l)
         else if (mod == 2 && px_mezo((gOx + x) << gZ, (gOy + y) << gZ, &a, &b) && sereg_itt(a, b, &o, &i)) sereg_kijelol(o, i);      /* a kovetkezo sereg ugyanott */
         else if (mod == 1 && abs(x - gH.x0) <= S(3) && abs(y - gH.y0) <= S(3)) sereg_kijelol(-1, 0);
         terkep_rajz(); return 0; }
+    case WM_RBUTTONUP: if (gVan && !gH.mod && VAROSOK && px_mezo((gOx + x) << gZ, (gOy + y) << gZ, &a, &b) && (i = varos_itt(a, b)) >= 0) varos_menu(i); return 0;
     case WM_CAPTURECHANGED: if (gH.mod) { gH.mod = 0; terkep_rajz(); } return 0;
     case WM_MOUSEWHEEL: { POINT q = { x, y }; ScreenToClient(w, &q); nagyit(gZ + (GET_WHEEL_DELTA_WPARAM(p) > 0 ? -1 : 1), q.x, q.y); return 0; }
     case WM_KEYDOWN:

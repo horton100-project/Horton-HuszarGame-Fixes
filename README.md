@@ -23,6 +23,15 @@ Nem hivatalos javítás a Huszár Games (Hussar Games) ingyenes, körökre oszto
 | Kék háttér az egységek körül (16 bites sprite-ok 32 bites felületen) | átlátszó szín (color key) javítása |
 | A magyar módban angolul maradt menüpontok és üzenetek | magyar szövegek, nyelvválasztó indító |
 
+## Új hadjárat: Bécsi októberi felkelés
+
+A 0.10.0-s verziótól az 1848 hadjáratainak listájában van egy új sor. Az első új hadjárat a **bécsi októberi felkelés** (németül *Wiener Oktoberaufstand*), 1848 októberének 2. hetétől december elejéig. Mindkét oldallal és mindkét 1848-kiadással játszható, a telepítő magától felteszi. Ha több saját hadjáratod van, ez a sor **Saját hadjáratok** néven szerepel, és rákattintva egy listából választhatsz. Sajátot is készíthetsz, lásd: [Saját hadjárat készítése](#saját-hadjárat-készítése-1848).
+
+- **A helyzet:** Bem a felkelőkkel Bécset védi, Móga és Görgei serege Parndorfnál áll. Jellasics és Auersperg a város alatt táboroz, Windisch-Grätz Brünn és Olmütz felől közeledik, Simunich Trencsén felé tart.
+- **Mennyire korhű?** A fő seregek létszáma és helye közölt adatokra épül (Wikipedia, Wien Geschichte Wiki), de ahol nincs pontos adat, ott becslés. A Délvidék és Erdély nagyjából a gyári őszi hadjárat felállásában maradt. Ha pontosabb adatod van, írd meg az [Issues](https://github.com/horton100-project/Horton-HuszarGame-Fixes/issues) oldalon.
+- **Mi van a csomagban?** Csak a változtatások listája (`src/hadjarat/becs.txt`) és a saját leírásunk. A hadjáratot a telepítő a te játékod gyári őszi hadjáratából állítja össze. Ha azt átírtad, előbb állítsd vissza az eredetit, és futtasd újra a telepítőt.
+- A gyári hadjáratok és a mentések nem változnak. A javítás eltávolítása a bécsi hadjáratot is törli, a benne mentett állások ezután nem tölthetők be. Ha a szerkesztőben átírtad, akkor megmarad, és a telepítő sem írja felül.
+
 ## Kiegészítők
 
 A telepítő „Kiegészítők” oldalán három dolog választható. Egyik sem szükséges a játékhoz, alapból nincsenek bejelölve. A Halifax-javítás és a toborzás meglévő seregbe csak a Pro Libertatéhoz tartozik, a mentésszerkesztő (a 0.6.0-s verziótól) mindhárom játékhoz.
@@ -58,7 +67,8 @@ Külön ablakos program (**Huszár Games mentésszerkesztő**, `Huszar-mentessze
 | Pénz, újonc, befolyás, lelkesedés | csak lelkesedés | ✔ (és puska, ló, ágyú) | ✔ |
 | Térképes nézet, seregek áthelyezése | ✔ | ✔ | ✔ |
 | Új sereg, új egységek, tábornok cseréje, sereg törlése | ✔ | ✔ | ✔ |
-| Városok gazdája és készlete | – | ✔ | – |
+| Városok gazdája és készlete | saját hadjáratban a gazdája | ✔ | – |
+| Új, saját hadjárat készítése és megosztása | ✔ | – | – |
 
 A játékokat magától megkeresi, a **Tallózás…** gombbal kézzel is megadható a játék mappája. Felülírás előtt mindig másolatot készít, az **Előző változat visszaállítása** gombbal lépésenként vissza lehet térni. Az 1848-nál az eredeti magyar és a nemzetközi kiadás mentéseit is ismeri, a Pro Libertaténál a v1.2, v1.50 és v1.70 mentéseit. Csata közben készült mentést nem nyit meg.
 
@@ -84,6 +94,19 @@ A játékokat magától megkeresi, a **Tallózás…** gombbal kézzel is megadh
 - A Pro Libertate a gyári hadjáratok befolyását induláskor megduplázza, ezért ott a mező neve „Befolyás ×2”.
 - Az átírt hadjáratok mellett a listában „átírva” áll. Az eredetihez az **Előző változat visszaállítása** gombbal lehet visszatérni (annyiszor kell megnyomni, ahányszor mentettél).
 - A javítás eltávolítása az átírt kampányokat nem állítja vissza, ezt előtte tedd meg a szerkesztőben.
+
+#### Saját hadjárat készítése (1848)
+
+A 0.10.0-s verziótól a mentésszerkesztővel új hadjáratot is lehet készíteni az 1848-hoz, a gyáriak átírása nélkül. Kapcsolj a **Kampányok** nézetre, a gombok bal oldalon jelennek meg.
+
+1. **Új hadjárat…** – válaszd ki, melyik meglévő hadjáratból indulsz ki (a bécsi is lehet), és adj neki nevet, kezdő és záró dátumot, képet, valamint leírást a két oldalhoz.
+2. A **Térkép** fülön rakd a helyükre a seregeket, vegyél fel újakat, vagy törölj. Egy városra **jobb gombbal** kattintva megadhatod, melyik oldalé legyen. Ugyanez a **Városok** fülön több városra egyszerre is megy.
+3. **Mentés**, és a játék következő indításakor ott lesz a hadjáratok listájában.
+
+- **Megosztás:** az **Exportálás fájlba…** egyetlen kis `.hadjarat` fájlt készít, amit bárkinek elküldhetsz. Ő az **Importálás fájlból…** gombbal adja hozzá a sajátjához. A fájlban csak az eltérések és a te szövegeid vannak, a játék fájljai nem, ezért a fogadónak is kell a játék. Az eredeti magyar és a nemzetközi kiadás között is cserélhető.
+- Az a vár, amelynek várőrsége van (Komárom, Buda, Arad stb.), nem adható át. Olyan hadjáratból indulj ki, amelyben már a kívánt oldalé.
+- A hadjárat 1848 szeptembere és 1850 januárja közé eshet. A térkép, a tábornokok és az egységfajták a játékéi.
+- Legfeljebb 32 saját hadjárat lehet. A saját készítésűek a javítás eltávolítása után is megmaradnak a játék `Data` mappájában.
 
 ### Pro Libertate kampányszerkesztő
 
@@ -145,6 +168,7 @@ A fordítások a játék eredeti szövegein alapulnak, ezek a **Huszár Games** 
 - `build.sh` – minden bináris fordítása MinGW-vel (Linux / WSL)
 - `src/telepito/` – ablakos telepítő (NSIS + C, MIT licenc)
 - `src/halifax/` – a Halifax-javítás (C, MIT licenc); a képek veszteségmentes módosításához a [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) könyvtárat használja
+- `src/hadjarat/` – az új 1848-hadjárat összeállítása a gyári hadjáratból (C, MIT licenc) a bécsi felkelés leírása és a megosztható hadjáratfájl (`csomag.c`)
 - `src/szerkeszto/` – Huszár Games mentésszerkesztő (C, MIT licenc)
 - `telepites.ps1` – parancssoros telepítő
 - `.github/workflows/release.yml` – automatikus build és kiadás tag-re
@@ -166,10 +190,13 @@ Fixes: missing `D3DRM.dll` (built from Wine), no 16-bit fullscreen mode, failing
 
 Hungarian translation of the English texts is included (our own work, based on the game's texts); Hussar Games' original Hungarian texts are not published until we receive permission and are taken from your own installation.
 
+**New campaign for 1848: Vienna Uprising (since 0.10.0)** – a new line appears in the campaign list. October to December 1848, playable on both sides and with both editions: Bem defends Vienna, the Hungarian army stands at Parndorf, and Windisch-Grätz is closing in. Only the list of changes and our own texts are included; the installer builds the campaign from the factory autumn campaign of your own game. Troop numbers follow published figures where available and are estimates elsewhere.
+
 **Optional extras** (not ticked by default in the installer):
 - **Halifax fix** (Pro Libertate, since 0.5.0) – in the original American map Halifax is surrounded by sea and cannot be attacked. The fix adds a shore below the town so it can be captured from the sea. It changes four map files of your own installation; the originals are backed up and restored on uninstall.
 - **Recruit into existing armies** (Pro Libertate, since 0.8.0) – in the original game recruited units always form a new army that has to be merged by hand. With this extra the game asks which of your armies in the town they should join, or whether to form a new one. Not available in network games. Command line: `-ToborzasSeregbe`.
 - **Hussar Games saved game editor** (Hungarian interface; all three games since 0.6.0) – change morale, readiness, experience, supply and strength of armies in your saved games, plus money and resources in Pro Libertate and Hunyadi hadai, and towns in Pro Libertate. Since 0.7.0 it shows the armies on the game's own map (read from your installation), where they can be moved with the mouse, new armies can be created with any idle general of the game, and existing ones can be edited unit by unit or given to another general. It backs up every save it overwrites. Since 0.7.0 it can also edit the starting positions of the built-in campaigns of all three games and of your own Pro Libertate campaigns.
+  - **Make your own 1848 campaigns (since 0.10.0)** – start from any existing campaign, set its name, dates, picture and briefings, place the armies and choose the owner of the towns on the map. Export it to a small `.hadjarat` file (only your changes and texts, no game files) that others can import, in either edition of the game. With more than one custom campaign, click *Custom campaigns* in the campaign list to choose. The editor itself is in Hungarian.
 
 Since 0.7.0 the installer also fixes the official **Pro Libertate v1.70 campaign editor** (`Libertate Editor.exe`, English interface) if it is in the game folder: a patched copy named `Kampanyszerkeszto_ablakos.exe` and a Start menu shortcut are created, the original file is left untouched.
 

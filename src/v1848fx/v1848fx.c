@@ -628,6 +628,7 @@ static BOOL detect_unknown(BYTE *base, IMAGE_NT_HEADERS *nt)
 }
 
 #include "toborzas.h"
+#include "hadjarat.h"
 
 static void patch_iat(void)
 {
@@ -643,6 +644,7 @@ static void patch_iat(void)
     patch_slot(base, G->gsm, (void *)h_GetSystemMetrics, (void **)&o_GetSystemMetrics);
     patch_resolution(base);
     toborzas_indul(G->size_of_image);
+    hadjarat_indul(base, nt);
     patch_slot(base, G->lsa1, (void *)h_LoadStringA, (void **)&o_LoadStringA);
     patch_slot(base, G->lsa2, (void *)h_LoadStringA2, (void **)&o_LoadStringA2);
     patch_slot(base, G->lsw, (void *)h_LoadStringW, (void **)&o_LoadStringW);

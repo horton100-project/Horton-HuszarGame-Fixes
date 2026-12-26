@@ -27,7 +27,7 @@ $CC -municode -mwindows -O2 -s -Wall -o dist/1848_inditas.exe \
 echo "== Huszar Games mentesszerkeszto"
 ( cd src/szerkeszto && $WINDRES szerk.rc -O coff -o ../../build/szerk_res.o )
 $CC -municode -mwindows -O2 -s -Wall -finput-charset=UTF-8 -o dist/Huszar-mentesszerkeszto.exe \
-    src/szerkeszto/szerk.c src/szerkeszto/mag.c build/szerk_res.o -static-libgcc \
+    src/szerkeszto/szerk.c src/szerkeszto/mag.c src/hadjarat/csomag.c build/szerk_res.o -static-libgcc \
     -lcomctl32 -lcomdlg32 -lole32 -lshell32 -ladvapi32 -lgdi32 -lgdiplus -luser32
 
 echo "== halifax.dll (libjpeg-turbo $LJT)"
@@ -43,6 +43,10 @@ cmake -S build/ljt -B build/jpeg -DCMAKE_TOOLCHAIN_FILE="$PWD/build/mingw.cmake"
 cmake --build build/jpeg --target jpeg-static -j2 >/dev/null
 $CC -shared -O2 -s -Wall -Ibuild/ljt -Ibuild/jpeg -o build/halifax.dll src/halifax/halifax.c src/halifax/halifax.def \
     build/jpeg/libjpeg.a -Wl,--enable-stdcall-fixup -static-libgcc -ladvapi32 -lkernel32
+
+echo "== hadjarat.dll"
+$CC -shared -O2 -s -Wall -o build/hadjarat.dll src/hadjarat/telepit.c src/hadjarat/hadjarat.c src/szerkeszto/mag.c \
+    src/hadjarat/hadjarat.def -Wl,--enable-stdcall-fixup -static-libgcc -lkernel32
 
 echo "== d3drm.dll (Wine $WINE_COMMIT)"
 git clone -q --filter=blob:none --no-checkout https://github.com/wine-mirror/wine.git build/wine

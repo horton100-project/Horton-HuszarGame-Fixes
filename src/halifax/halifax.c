@@ -168,7 +168,8 @@ int WINAPI Telepit(const wchar_t *m)
     return r;
 }
 
-/* Visszaallitas; csak azt irja felul, amit ez a javitas keszitett. 0 = minden az eredeti */
+/* Visszaallitas; csak azt irja felul, amit ez a javitas keszitett. 0 = minden az eredeti,
+   1 = nem irhato (fut a jatek), 2 = nincs meg a mentett eredeti, ilyenkor a javitott terkep marad */
 int WINAPI Visszaallit(const wchar_t *m)
 {
     wchar_t f[MAX_PATH], d[MAX_PATH], g[MAX_PATH]; int i, r = 0;
@@ -177,7 +178,7 @@ int WINAPI Visszaallit(const wchar_t *m)
         BYTE *b; DWORD n;
         ut(f, m, F[i].ut); ut(g, d, F[i].nev);
         if (allapot1(f, i) != JAVITOTT) continue;
-        if (allapot1(g, i) != EREDETI || !(b = be(g, &n))) { r = 1; continue; }
+        if (allapot1(g, i) != EREDETI || !(b = be(g, &n))) { if (!r) r = 2; continue; }
         if (!ki(f, b, n)) r = 1;
         HeapFree(GetProcessHeap(), 0, b);
     }

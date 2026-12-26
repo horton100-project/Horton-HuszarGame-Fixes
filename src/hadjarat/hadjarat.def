@@ -1,0 +1,3 @@
+LIBRARY hadjarat.dll
+EXPORTS
+  Telepit
